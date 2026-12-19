@@ -33,7 +33,7 @@ export interface FreeMovementControlsProps {
  *
  * See {@link three-story-controls#FreeMovementControlsProps} for all properties that can be passed to the constructor.
  *
- * {@link https://nytimes.github.io/three-story-controls/examples/demos/freemove | DEMO }
+ * {@link https://kagawa0710.github.io/three-story-controls/examples/demos/freemove | DEMO }
  *
  * @example
  * ```js

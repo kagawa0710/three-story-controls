@@ -19,7 +19,7 @@ Control scheme to scrub through the CameraRig's `AnimationClip` based on the scr
 
 See [ScrollControlsProps](./three-story-controls.scrollcontrolsprops.md) for all properties that can be passed to the constructor.
 
-[DEMO](https://nytimes.github.io/three-story-controls/examples/demos/scroll-controls/)
+[DEMO](https://kagawa0710.github.io/three-story-controls/examples/demos/scroll-controls/)
 
 ## Example
 

@@ -27,7 +27,7 @@ See [PathPointMarker](./three-story-controls.pathpointmarker.md) for POI propert
 
 See [UpdatePOIsEvent](./three-story-controls.updatepoisevent.md) and [ExitPOIsEvent](./three-story-controls.exitpoisevent.md) for emitted event signatures.
 
-[DEMO](https://nytimes.github.io/three-story-controls/examples/demos/path-points/)
+[DEMO](https://kagawa0710.github.io/three-story-controls/examples/demos/path-points/)
 
 ## Example
 

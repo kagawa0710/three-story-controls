@@ -36,7 +36,7 @@ const defaultProps: ThreeDOFControlsProps = {
  *
  * See {@link three-story-controls#ThreeDOFControlsProps} for all properties that can be passed to the constructor.
  *
- * {@link https://nytimes.github.io/three-story-controls/examples/demos/scroll-controls/ | DEMO w/ scroll controls}
+ * {@link https://kagawa0710.github.io/three-story-controls/examples/demos/scroll-controls/ | DEMO w/ scroll controls}
  *
  * @example
  * ```js

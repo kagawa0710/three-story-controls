@@ -87,7 +87,7 @@ const DOMClass = {
  *
  * The data can be exported as a JSON file that can then be used with different control schemes.
  *
- * {@link https://nytimes.github.io/three-story-controls/examples/demos/camera-helper | DEMO }
+ * {@link https://kagawa0710.github.io/three-story-controls/examples/demos/camera-helper | DEMO }
  *
  * @example
  * Here's an example of initializing the CameraHelper

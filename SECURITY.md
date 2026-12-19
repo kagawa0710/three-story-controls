@@ -1,7 +1,7 @@
-# Security Issues
+# Reporting a security issue
 
-The New York Times takes security bugs in the NYTimes authored or maintained OSS seriously. We appreciate your efforts to responsibly disclose your findings, and will make every effort to acknowledge your contributions.
+Use the [Security tab for this repository](https://github.com/kagawa0710/three-story-controls/security) to report a vulnerability privately if the option is available. Otherwise, open an issue requesting a private contact channel without describing the vulnerability.
 
-To report a security issue, email rd@nytimes.com with security bug title as a subject line and you will get a response indicating the next steps in handing your report.
+In a private report, include the affected package version, browser or runtime, impact and minimal reproduction steps. Please omit credentials and private models.
 
-If you find vulnerabilities in software, libraries or modules used by NYTimes authored or maintained OSS but written by third-party, please report the vulnerability to the person or team maintaining the code. 
+Report vulnerabilities in dependencies to their respective maintainers.

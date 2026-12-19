@@ -48,7 +48,7 @@ const defaultProps: PathPointsControlsProps = {
  *
  * See {@link three-story-controls#UpdatePOIsEvent} and {@link three-story-controls#ExitPOIsEvent} for emitted event signatures.
  *
- * {@link https://nytimes.github.io/three-story-controls/examples/demos/path-points/ | DEMO }
+ * {@link https://kagawa0710.github.io/three-story-controls/examples/demos/path-points/ | DEMO }
  * @example
  * ```js
  *

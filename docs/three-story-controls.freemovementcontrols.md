@@ -21,7 +21,7 @@ Note: CSS property `touch-action: none` will probably be needed on listener elem
 
 See [FreeMovementControlsProps](./three-story-controls.freemovementcontrolsprops.md) for all properties that can be passed to the constructor.
 
-[DEMO](https://nytimes.github.io/three-story-controls/examples/demos/freemove)
+[DEMO](https://kagawa0710.github.io/three-story-controls/examples/demos/freemove)
 
 ## Example
 

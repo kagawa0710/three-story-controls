@@ -22,7 +22,7 @@ It renders as an overlay with functionality to add/remove/reorders points of int
 
 The data can be exported as a JSON file that can then be used with different control schemes.
 
-[DEMO](https://nytimes.github.io/three-story-controls/examples/demos/camera-helper)
+[DEMO](https://kagawa0710.github.io/three-story-controls/examples/demos/camera-helper)
 
 ## Example 1
 
