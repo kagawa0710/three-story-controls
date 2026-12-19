@@ -81,6 +81,7 @@ export function createPanel(
     $('#empty').hidden = !!point
     $<HTMLButtonElement>('#add').disabled = points.length >= maxPoints
     $('#add').title = points.length >= maxPoints ? 'ラベルは20件まで追加できます' : 'ラベルを追加'
+    $<HTMLButtonElement>('#capture').disabled = $<HTMLButtonElement>('#recall').disabled = !point
     if (!point) return
     selection.replaceChildren(...points.map((p, n) => new Option(optionText(p, n), String(n))))
     selection.selectedIndex = index
@@ -93,6 +94,79 @@ export function createPanel(
     sync()
   }
 
+  const modelTools = $('.model-tools')
+  $('.model-tools span').textContent = options.modelName || 'GLB / glTF をドロップ'
+  const input = $<HTMLInputElement>('#model-input')
+  const zone = $('.drop-zone')
+  const story = $('.story')
+  let loading = false
+  async function open(files: File[]) {
+    if (!files.length || !options.onOpenModel || loading || mode !== 'edit') return
+    if (dirty() && !confirm('未保存の変更を破棄して、別のモデルを開きますか？')) return
+    loading = true
+    zone.hidden = false
+    zone.textContent = 'モデルを読み込み中…'
+    story.inert = true
+    try {
+      await options.onOpenModel(files)
+    } catch (error) {
+      if (!signal.aborted) notify(error instanceof Error ? error.message : 'モデルを読み込めません。')
+    } finally {
+      story.inert = false
+      zone.hidden = true
+      loading = false
+    }
+  }
+  $('#open-model').onclick = () => input.click()
+  input.onchange = () => {
+    const files = Array.from(input.files)
+    input.value = ''
+    open(files)
+  }
+  if (options.onOpenModel) {
+    story.ondragover = (event) => {
+      if (!event.dataTransfer.types.includes('Files')) return
+      event.preventDefault()
+      if (loading || mode !== 'edit') return
+      zone.textContent = 'GLB または glTF と関連ファイルをドロップ'
+      zone.hidden = false
+    }
+    story.ondragleave = (event) => {
+      if (!loading && !story.contains(event.relatedTarget as Node)) zone.hidden = true
+    }
+    story.ondrop = (event) => {
+      event.preventDefault()
+      zone.hidden = true
+      open(Array.from(event.dataTransfer.files))
+    }
+  }
+
+  const dialog = $<HTMLDialogElement>('dialog')
+  const code = $<HTMLTextAreaElement>('dialog textarea')
+  const status = $('.code-actions span')
+  $('#code').onclick = async () => {
+    if (!valid() || !options.generateCode) return
+    try {
+      code.value = await options.generateCode(structuredClone(points))
+      if (signal.aborted) return
+      status.textContent = ''
+      dialog.showModal()
+    } catch {
+      notify('コードを生成できません。通信環境を確認してください。')
+    }
+  }
+  $('#close-code').onclick = () => dialog.close()
+  $('#copy-code').onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(code.value)
+      status.textContent = 'コピーしました'
+    } catch {
+      code.select()
+      status.textContent = '選択範囲をコピーしてください'
+    }
+  }
+  $('#download-code').onclick = () => download(code.value, 'story.html', 'text/html')
+
   function show(nextMode: typeof mode, i = index) {
     setPicking(null)
     mode = nextMode
@@ -100,6 +174,9 @@ export function createPanel(
     const preview = mode === 'preview'
     $('.story').classList.toggle('editing', editing)
     panel.hidden = !editing
+    modelTools.hidden = !editing || !options.onOpenModel
+    $('.camera-tools').hidden = !editing
+    $('#code').hidden = !editing || !options.generateCode
     $('article').hidden = editing
     $('#preview-status').hidden = !preview
     $('#preview-status').textContent = dirty() ? 'プレビュー中・未保存' : 'プレビュー中'
@@ -255,9 +332,12 @@ export function createPanel(
   }
   $('#export').onclick = () => {
     if (!valid()) return
+    download(serialize(points), 'annotations.json', 'application/json')
+  }
+  function download(text: string, name: string, type: string) {
     const link = document.createElement('a')
-    link.href = URL.createObjectURL(new Blob([serialize(points)], { type: 'application/json' }))
-    link.download = 'annotations.json'
+    link.href = URL.createObjectURL(new Blob([text], { type }))
+    link.download = name
     link.click()
     setTimeout(() => URL.revokeObjectURL(link.href), 1000)
   }
@@ -273,6 +353,12 @@ export function createPanel(
       if (i < 0) return
       if (mode === 'edit') select(i)
       else index = i
+    },
+    current,
+    capture(view: Pick<AnnotationPoint, 'position' | 'focus'>) {
+      if (!current()) return
+      patch(view)
+      notify('「' + current().title + '」の視点を記録しました。保存して表示で確定します。')
     },
     get picking() {
       return picking

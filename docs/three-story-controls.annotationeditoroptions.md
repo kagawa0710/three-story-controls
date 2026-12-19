@@ -73,6 +73,25 @@ _(Optional)_ Distance from a newly picked point. Defaults to 30 percent of its d
 </td></tr>
 <tr><td>
 
+[generateCode?](./three-story-controls.annotationeditoroptions.generatecode.md)
+
+
+</td><td>
+
+
+</td><td>
+
+(points: [AnnotationPoint](./three-story-controls.annotationpoint.md)<!-- -->\[\]) =&gt; string \| Promise&lt;string&gt;
+
+
+</td><td>
+
+_(Optional)_ Provide viewer HTML for the current draft to enable copying and downloading.
+
+
+</td></tr>
+<tr><td>
+
 [homeUrl?](./three-story-controls.annotationeditoroptions.homeurl.md)
 
 
@@ -92,6 +111,25 @@ _(Optional)_
 </td></tr>
 <tr><td>
 
+[modelName?](./three-story-controls.annotationeditoroptions.modelname.md)
+
+
+</td><td>
+
+
+</td><td>
+
+string
+
+
+</td><td>
+
+_(Optional)_ Model filename displayed in the editor.
+
+
+</td></tr>
+<tr><td>
+
 [onModeChange?](./three-story-controls.annotationeditoroptions.onmodechange.md)
 
 
@@ -106,6 +144,25 @@ _(Optional)_
 </td><td>
 
 _(Optional)_
+
+
+</td></tr>
+<tr><td>
+
+[onOpenModel?](./three-story-controls.annotationeditoroptions.onopenmodel.md)
+
+
+</td><td>
+
+
+</td><td>
+
+(files: File\[\]) =&gt; Promise&lt;void&gt;
+
+
+</td><td>
+
+_(Optional)_ Enable local file selection and drop handling in edit mode.
 
 
 </td></tr>

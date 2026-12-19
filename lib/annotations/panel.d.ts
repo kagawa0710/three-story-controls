@@ -3,6 +3,8 @@ export declare function createPanel(root: ShadowRoot, options: AnnotationEditorO
     start(): void;
     getPoints(): AnnotationPoint[];
     follow(i: number): void;
+    current: () => AnnotationPoint;
+    capture(view: Pick<AnnotationPoint, "position" | "focus">): void;
     readonly picking: "add" | "move";
     place(location: Pick<AnnotationPoint, "target" | "position" | "anchor" | "focus" | "side">): void;
     miss(): void;

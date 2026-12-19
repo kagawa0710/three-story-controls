@@ -11,15 +11,48 @@
       <svg viewBox="0 0 24 24"><path d="M3 6h4m5 0h9M3 18h9m5 0h4"/><circle cx="9.5" cy="6" r="2.5"/><circle cx="14.5" cy="18" r="2.5"/></svg>
       <span>アノテーション設定</span>
     </button>
+    <button id="code" hidden aria-label="コード生成" title="コード生成">
+      <svg viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></svg>
+      <span>コード生成</span>
+    </button>
     <button id="preview" hidden>
       <svg viewBox="0 0 24 24"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
       プレビュー
     </button>
     <button id="save" hidden>保存して表示</button>
   </header>
+  <dialog aria-labelledby="code-title">
+    <div class="editor-heading">
+      <h2 id="code-title">閲覧用のHTML</h2>
+      <button id="close-code" aria-label="閉じる"><svg viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></svg></button>
+    </div>
+    <p>現在のラベルと視点を含みます。自分のモデルを使う場合は、HTMLと同じ場所にモデルを置き、関連ファイルのフォルダ構成を保ってWebサーバーで開いてください。</p>
+    <textarea readonly spellcheck="false" aria-label="HTMLコード"></textarea>
+    <div class="code-actions">
+      <span role="status"></span>
+      <button id="download-code">HTMLを保存</button>
+      <button id="copy-code">コピー</button>
+    </div>
+  </dialog>
   <main>
     <section class="viewer" aria-label="3Dモデル">
       <div class="viewport"></div>
+      <div class="model-tools" hidden>
+        <button id="open-model"><svg viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 14v6h16v-6"/></svg>モデルを開く</button>
+        <input id="model-input" type="file" multiple hidden accept=".glb,.gltf,.bin,.jpg,.jpeg,.webp,.png,.avif,.ktx2">
+        <span></span>
+      </div>
+      <div class="drop-zone" hidden>GLB または glTF と関連ファイルをドロップ</div>
+      <div class="camera-tools" hidden>
+        <p>ドラッグで回転 · Shift＋ドラッグで移動 · ホイールで拡大縮小</p>
+        <div>
+          <button id="home-view" title="全体を表示" aria-label="全体を表示"><svg viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></svg></button>
+          <button id="zoom-out" title="縮小" aria-label="縮小"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+          <button id="zoom-in" title="拡大" aria-label="拡大"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+          <button id="recall" title="選択したラベルの視点を表示" aria-label="記録した視点を表示"><svg viewBox="0 0 24 24"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+          <button id="capture"><svg viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4v13H3Z"/><circle cx="12" cy="13" r="4"/></svg>視点を記録</button>
+        </div>
+      </div>
       <div class="annotations"></div>
       <div class="pick-note" hidden>
         <span role="status">モデル上で位置を選んでください</span>

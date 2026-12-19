@@ -1,7 +1,6 @@
 
 <div align="center">
   <h1>Three Story Controls</h1>
-  <img width="500" src="https://media.giphy.com/media/QMim8tRiABuko/giphy.gif" />
   <h2> A three.js camera toolkit for creating interactive 3d stories. </h2>
   <p>
     • Flexible camera rig API <br>
@@ -16,7 +15,7 @@
     <a href="#demos">Demos</a> &mdash;
     <a href="#usage">Usage</a> &mdash;
     <a href="#installation">Installation</a> &mdash;
-    <a href="https://kagawa0710.github.io/three-story-controls/docs/">API Docs</a> &mdash;
+    <a href="https://github.com/kagawa0710/three-story-controls/blob/dev/docs/three-story-controls.md">API Docs</a> &mdash;
     <a href="#contributing">Contributing</a> &mdash;
     <a href="README.ja.md">日本語</a>
     <br><br>
@@ -28,7 +27,6 @@
     <br>
     <a href="#building-your-own-control-scheme">Building your own control scheme</a> <br><br>
     <em>Fork maintained by <strong>kagawa0710</strong></em><br>
-    <em>Originally developed by <a href="https://rd.nytimes.com">The New York Times R&D</a></em>
 </div>
 
 
@@ -51,6 +49,17 @@
 <br>
 
 ## Usage
+
+### Turn a local model into a viewer page
+
+[Open the annotation editor](https://kagawa0710.github.io/three-story-controls/examples/demos/story-points/?edit=1) or run `npm run dev` and open `/examples/demos/story-points/?edit=1`.
+
+1. Drop one uncompressed GLB or glTF file, including any external buffers and textures with unique filenames. The model stays in your browser.
+2. Click **追加**, pick a surface and enter the label and caption. Drag to orbit, Shift-drag to pan and scroll to zoom. On touchscreens use two fingers to pan and pinch.
+3. Select **視点を記録** to capture the current view for the selected label. Recall it with the eye button, preview with **プレビュー** and save with **保存して表示**. Reopen the same model to restore saved labels in this browser.
+4. Use **コード生成** to copy or download the draft as HTML. Serve the page alongside the original model, preserving relative asset paths. The viewer loads its libraries from a CDN.
+
+The development demo provides these authoring tools. Exported pages run on the published 2.1.0 viewer.
 
 ### Add the annotation editor to your model
 
@@ -218,7 +227,7 @@ and include it in your HTML file with a script tag, along with three.js and
 gsap. This will expose a global variable `ThreeStoryControls`. See
 [here](examples/installation/script-src) for more:
   ```html
-  <script src="https://unpkg.com/three@0.185.1/build/three.min.js"></script>
+  <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
   <script src="https://unpkg.com/gsap@3.15.0/dist/gsap.min.js"></script>
   <script src='three-story-controls.min.js'></script>
   ```
@@ -365,6 +374,4 @@ If you add a new component, be sure to create an example and document it followi
 
 ## Credits
 
-This is a fork of [nytimes/three-story-controls](https://github.com/nytimes/three-story-controls), originally developed by the Research & Development team at The New York Times. For more information about the original project, visit [rd.nytimes.com](https://rd.nytimes.com).
-
-This fork is maintained by **kagawa0710** and provided as-is for your own use.
+Maintained by **kagawa0710**. The original Three Story Controls was developed by The New York Times R&D team. See [LICENSE](LICENSE) for attribution and license terms.

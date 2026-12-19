@@ -312,7 +312,6 @@ textarea { line-height: 1.6; resize: vertical; min-height: 5em }
 .storage-note, #cancel { color: var(--muted); font-size: 13px }
 #cancel { text-decoration: underline; text-underline-offset: 4px }
 #empty { margin: 24px 0; color: var(--muted) }
-[hidden] { display: none }
 @container (max-width: 840px) {
   .story { background: radial-gradient(ellipse 85% 46% at 50% 25%, #274e67, var(--ink)) }
   header { height: 56px }
@@ -322,7 +321,6 @@ textarea { line-height: 1.6; resize: vertical; min-height: 5em }
   header button { padding: 0 10px; font-size: 13px; gap: 6px }
   .brand { font-size: 14px; gap: 8px }
   .source { display: none }
-  .editing .viewer { height: clamp(260px, 42svh, 440px) }
   aside { height: auto; border: none; border-top: 1px solid var(--line); padding: 18px var(--gutter) }
   input, select, textarea { font-size: 16px }
   .pick-note { top: 5px; font-size: 13px }
@@ -356,3 +354,67 @@ textarea { line-height: 1.6; resize: vertical; min-height: 5em }
   .brand { min-width: 36px }
   #colors button { width: 31px }
 }
+
+.editing .viewport, .editing .annotations { inset: 26px 0 72px }
+.editing .viewport { touch-action: none; cursor: grab }
+.editing .viewport:active { cursor: grabbing }
+.editing .picking .viewport { cursor: crosshair }
+.model-tools, .camera-tools, .drop-zone { position: absolute; z-index: 2 }
+.model-tools {
+  top: 18px; left: 22px; right: 22px; display: flex; align-items: center; gap: 14px;
+  pointer-events: none; font-size: 13px; color: #d0e1f1;
+}
+.model-tools span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; text-shadow: 0 1px 3px #091425 }
+#open-model, .camera-tools > div {
+  border: 1px solid #526980; border-radius: 10px; background: #101d31f7;
+  box-shadow: 0 6px 18px #060f2038; flex-shrink: 0; pointer-events: auto;
+}
+#open-model { padding-inline: 14px; min-height: 40px }
+.drop-zone {
+  inset: 12px; border: 2px dashed var(--gold); background: #101928ed; pointer-events: none;
+  color: var(--gold); display: grid; place-items: center; border-radius: 12px; padding: 20px;
+}
+.camera-tools {
+  bottom: 20px; left: 50%; transform: translateX(-50%);
+  width: max-content; max-width: 100%; display: grid; justify-items: center; gap: 10px;
+}
+.camera-tools p { font-size: 12px; color: #d8e6f5; text-shadow: 0 1px 4px #081522 }
+.camera-tools > div { display: flex; padding: 4px; align-items: center }
+.camera-tools button { min-width: 42px; min-height: 38px; border-radius: 7px }
+.camera-tools button:enabled:hover, #open-model:hover { background: #263952 }
+#capture, #copy-code { background: var(--gold); color: var(--ink); font-weight: 650; gap: 6px; padding: 0 14px; margin-left: 6px }
+#capture:enabled:hover, #copy-code:hover { background: #ffdfa8 }
+.picking .model-tools, .picking .camera-tools { display: none }
+.pick-note { z-index: 3 }
+.notice { z-index: 4; bottom: auto; top: 85px; max-width: min(90%, 500px); overflow-wrap: anywhere; pointer-events: none }
+dialog {
+  color: #f6f9ff; background: #142135; border: 1px solid #516882;
+  width: min(680px, 94vw); padding: clamp(16px, 3vw, 32px); border-radius: 14px;
+}
+dialog::backdrop { background: #040b18b8 }
+dialog h2 { font-size: 20px; margin: 0 }
+dialog p { font-size: 14px; color: #c5d6e8 }
+dialog textarea { font: 13px/1.6 ui-monospace, monospace; height: 38dvh; margin-block: 20px; white-space: pre; tab-size: 2 }
+.code-actions { display: flex; gap: 12px; align-items: center; justify-content: end; flex-wrap: wrap }
+.code-actions span { margin-right: auto; color: #82e5cd; font-size: 13px }
+#close-code { width: 44px }
+#copy-code { border-radius: 8px }
+@container (max-width: 840px) {
+  .editing .viewer { height: clamp(320px, 46svh, 465px) }
+  .editing .viewport, .editing .annotations { inset: 42px 0 54px }
+  .model-tools { top: 8px; left: 10px; right: 10px; gap: 10px; font-size: 12px }
+  #open-model { font-size: 12px; min-height: 36px; padding-inline: 10px; gap: 5px }
+  .camera-tools { bottom: 8px }
+  .camera-tools p { display: none }
+  .camera-tools button { min-width: 38px }
+  #capture { padding: 0 9px; font-size: 13px }
+  #code span { display: none }
+  #code { padding-inline: 9px }
+  .notice { top: 64px; font-size: 13px }
+}
+@container (max-width: 360px) {
+  .editing .brand { display: none }
+  .editing header { justify-content: flex-end; padding-inline: 8px }
+}
+
+[hidden] { display: none }

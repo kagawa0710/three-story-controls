@@ -36,10 +36,13 @@ export class AnnotationEditor {
 export interface AnnotationEditorOptions {
     container: HTMLElement;
     focusDistance?: number;
+    generateCode?: (points: AnnotationPoint[]) => string | Promise<string>;
     // (undocumented)
     homeUrl?: string;
+    modelName?: string;
     // (undocumented)
     onModeChange?: (mode: 'edit' | 'read' | 'preview') => void;
+    onOpenModel?: (files: File[]) => Promise<void>;
     // (undocumented)
     onSave?: (points: AnnotationPoint[]) => void;
     // (undocumented)

@@ -47,6 +47,12 @@ export interface AnnotationEditorOptions {
     startEditing?: boolean;
     onSave?: (points: AnnotationPoint[]) => void;
     onModeChange?: (mode: 'edit' | 'read' | 'preview') => void;
+    /** Enable local file selection and drop handling in edit mode. */
+    onOpenModel?: (files: File[]) => Promise<void>;
+    /** Provide viewer HTML for the current draft to enable copying and downloading. */
+    generateCode?: (points: AnnotationPoint[]) => string | Promise<string>;
+    /** Model filename displayed in the editor. */
+    modelName?: string;
     homeUrl?: string;
     sourceUrl?: string;
 }

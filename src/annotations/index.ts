@@ -3,6 +3,7 @@ import { StoryPointsControls, ModelStoryPoint } from '../controlschemes/StoryPoi
 import { SwipeAdaptor } from '../adaptors/SwipeAdaptor'
 import { colors, validView, AnnotationPoint, AnnotationView, AnnotationEditorOptions } from './settings'
 import { createPanel } from './panel'
+import { createOrbit } from './orbit'
 import template from './template.html?raw'
 import css from './style.css?raw'
 
@@ -111,6 +112,34 @@ function mount(options: AnnotationEditorOptions) {
   let editing = false
   let active = 0
 
+  const orbit = createOrbit(
+    viewport,
+    rig,
+    () => editing,
+    () => {
+      const { position, quaternion } = rig.getWorldCoordinates()
+      for (const point of points) Object.assign(point, { position, quaternion })
+      draw()
+    },
+    signal,
+  )
+
+  function frame(view: AnnotationView) {
+    const aim = targets[view.target].localToWorld(vector(view.focus ?? [0, 0, 0]))
+    orbit.set(vector(view.position), aim)
+  }
+  $('#home-view').onclick = () => frame(overview)
+  $('#recall').onclick = () => frame(editor.current())
+  $('#zoom-in').onclick = () => orbit.zoom(0.8)
+  $('#zoom-out').onclick = () => orbit.zoom(1.25)
+  $('#capture').onclick = () => {
+    const point = editor.current()
+    editor.capture({
+      position: rig.getWorldCoordinates().position.toArray(),
+      focus: targets[point.target].worldToLocal(orbit.focus.clone()).toArray(),
+    })
+  }
+
   function stylePin(pin: HTMLElement, data: AnnotationPoint) {
     const text = data.title.trim() || '名称未設定'
     pin.firstChild.textContent = text
@@ -157,6 +186,7 @@ function mount(options: AnnotationEditorOptions) {
   }
 
   function renderStory(data: AnnotationPoint[], edit: boolean, initial: number) {
+    const pose = editing && edit ? rig.getWorldCoordinates() : null
     controls?.disable()
     if (rig.isMoving()) {
       const { position, quaternion } = rig.getWorldCoordinates()
@@ -191,10 +221,8 @@ function mount(options: AnnotationEditorOptions) {
     })
     controls.enable()
     controls.goToPOI(points[initial] ? initial : 0)
-    if (editing) {
-      const { position, quaternion } = rig.getWorldCoordinates()
-      for (const point of points) Object.assign(point, { position, quaternion })
-    }
+    if (editing && pose) orbit.set(pose.position, orbit.focus)
+    else if (editing) frame(overview)
     setMotion()
     resize()
     $('.pagination').hidden = toggle.hidden = !data.length || editing
@@ -226,7 +254,7 @@ function mount(options: AnnotationEditorOptions) {
   const raycaster = new Raycaster()
   const pointer = new Vector2()
   viewport.addEventListener('click', (event) => {
-    if (swiped) return
+    if (swiped || (editing && orbit.dragged)) return
     const bounds = viewport.getBoundingClientRect()
     pointer.set(
       (2 * (event.clientX - bounds.left)) / bounds.width - 1,
@@ -240,7 +268,7 @@ function mount(options: AnnotationEditorOptions) {
       while (!objects.includes(object)) object = object.parent
       const target = Object.keys(targets).find((key) => targets[key] === object)
       const anchor = object.worldToLocal(hit.point.clone()).toArray()
-      const offset = vector(overview.position).sub(hit.point)
+      const offset = rig.getWorldCoordinates().position.sub(hit.point)
       offset.setLength(focusDistance ?? offset.length() * 0.3)
       editor.place({
         target,

@@ -52,6 +52,12 @@ export declare interface AnnotationEditorOptions {
     startEditing?: boolean;
     onSave?: (points: AnnotationPoint[]) => void;
     onModeChange?: (mode: 'edit' | 'read' | 'preview') => void;
+    /** Enable local file selection and drop handling in edit mode. */
+    onOpenModel?: (files: File[]) => Promise<void>;
+    /** Provide viewer HTML for the current draft to enable copying and downloading. */
+    generateCode?: (points: AnnotationPoint[]) => string | Promise<string>;
+    /** Model filename displayed in the editor. */
+    modelName?: string;
     homeUrl?: string;
     sourceUrl?: string;
 }
@@ -130,7 +136,7 @@ export declare enum CameraAction {
  *
  * The data can be exported as a JSON file that can then be used with different control schemes.
  *
- * {@link https://nytimes.github.io/three-story-controls/examples/demos/camera-helper | DEMO }
+ * {@link https://kagawa0710.github.io/three-story-controls/examples/demos/camera-helper | DEMO }
  *
  * @example
  * Here's an example of initializing the CameraHelper
@@ -329,7 +335,7 @@ export declare interface CameraMoveUpdateEvent {
  *
  * Additionally, the default setup assumes that the rig will move forward/backward (`Dolly`) in the direction the camera is panned to.
  * This can be configured through {@link CameraRig.translateAlong | translateAlong property}.
- * It can also be overwritten by providing the component name to the {@link CameraRig.do | do() method}, see {@link https://github.com/nytimes/three-story-controls/blob/main/src/controlschemes/ThreeDOFControls.ts#L96 | ThreeDOFControls implementation} for an example.
+ * It can also be overwritten by providing the component name to the {@link CameraRig.do | do() method}, see {@link https://github.com/kagawa0710/three-story-controls/blob/dev/src/controlschemes/ThreeDOFControls.ts | ThreeDOFControls implementation} for an example.
  *
  * To move the rig along a specified path, use the {@link CameraRig.setAnimationClip | setAnimationClip() method},
  *  and set the names for the `Translation` and `Rotation` objects to match those of the clip. The clip should have a `VectorKeyframeTrack` for the outer position/translation object,
@@ -625,7 +631,7 @@ export declare interface ExitPOIsEvent {
  *
  * See {@link three-story-controls#FreeMovementControlsProps} for all properties that can be passed to the constructor.
  *
- * {@link https://nytimes.github.io/three-story-controls/examples/demos/freemove | DEMO }
+ * {@link https://kagawa0710.github.io/three-story-controls/examples/demos/freemove | DEMO }
  *
  * @example
  * ```js
@@ -831,7 +837,7 @@ export declare interface PathPointMarker {
  *
  * See {@link three-story-controls#UpdatePOIsEvent} and {@link three-story-controls#ExitPOIsEvent} for emitted event signatures.
  *
- * {@link https://nytimes.github.io/three-story-controls/examples/demos/path-points/ | DEMO }
+ * {@link https://kagawa0710.github.io/three-story-controls/examples/demos/path-points/ | DEMO }
  * @example
  * ```js
  *
@@ -1109,7 +1115,7 @@ export declare interface ScrollAdaptorProps {
  *
  * See {@link three-story-controls#ScrollControlsProps} for all properties that can be passed to the constructor.
  *
- * {@link https://nytimes.github.io/three-story-controls/examples/demos/scroll-controls/ | DEMO }
+ * {@link https://kagawa0710.github.io/three-story-controls/examples/demos/scroll-controls/ | DEMO }
  *
  * @example
  * ```js
@@ -1490,7 +1496,7 @@ export declare interface SwipeAdaptorProps {
  *
  * See {@link three-story-controls#ThreeDOFControlsProps} for all properties that can be passed to the constructor.
  *
- * {@link https://nytimes.github.io/three-story-controls/examples/demos/scroll-controls/ | DEMO w/ scroll controls}
+ * {@link https://kagawa0710.github.io/three-story-controls/examples/demos/scroll-controls/ | DEMO w/ scroll controls}
  *
  * @example
  * ```js

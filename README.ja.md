@@ -1,7 +1,6 @@
 
 <div align="center">
   <h1>Three Story Controls</h1>
-  <img width="500" src="https://media.giphy.com/media/QMim8tRiABuko/giphy.gif" />
   <h2>インタラクティブな 3D ストーリーを作成するための Three.js カメラツールキット</h2>
   <p>
     • 柔軟なカメラリグ API <br>
@@ -15,7 +14,7 @@
     <a href="#デモ">デモ</a> &mdash;
     <a href="#使い方">使い方</a> &mdash;
     <a href="#インストール">インストール</a> &mdash;
-    <a href="https://kagawa0710.github.io/three-story-controls/docs/three-story-controls.html">API ドキュメント</a> &mdash;
+    <a href="https://github.com/kagawa0710/three-story-controls/blob/dev/docs/three-story-controls.md">API ドキュメント</a> &mdash;
     <a href="#コントリビュート">コントリビュート</a> &mdash;
     <a href="README.md">English</a>
     <br><br>
@@ -26,8 +25,7 @@
     <a href="#入力アダプター">入力アダプター</a>
     <br>
     <a href="#独自のコントロールスキームを作成する">独自のコントロールスキームを作成する</a> <br><br>
-    <em><strong>gawatech</strong> がメンテナンスするフォーク</em><br>
-    <em>オリジナルは <a href="https://rd.nytimes.com">The New York Times R&D</a> が開発</em>
+    <em><strong>kagawa0710</strong> がメンテナンスするフォーク</em><br>
 </div>
 
 
@@ -49,6 +47,17 @@
 <br>
 
 ## 使い方
+
+### 自分のモデルから閲覧ページを作る
+
+[アノテーションエディターを開く](https://kagawa0710.github.io/three-story-controls/examples/demos/story-points/?edit=1) か、リポジトリで `npm run dev` を実行し、`/examples/demos/story-points/?edit=1` を開きます。
+
+1. 「モデルを開く」またはドラッグ＆ドロップで、非圧縮の GLB か glTF を1つ選びます。外部の bin や画像があれば同時に選択してください。関連ファイルは同名のものを区別できません。モデルは端末内で処理します。
+2. 「追加」を押してモデルをクリックし、ラベルと説明を入力します。ドラッグで回転、Shift＋ドラッグで移動、ホイールで拡大縮小できます。タッチ操作では2本指で移動と拡大縮小ができます。
+3. 「視点を記録」で選択中のラベルに構図を記録します。目のアイコンで構図を呼び出し、「プレビュー」で確認します。「保存して表示」でラベルと視点をこのブラウザに保存します。再訪時は同じモデルを開き直してください。
+4. 「コード生成」で現在の編集内容を含むHTMLをコピーまたはダウンロードできます。HTMLと同じ場所に元のモデルを配置し、関連ファイルの相対パスを保ってWebサーバーで開いてください。ライブラリはCDNから読み込みます。
+
+この手順は開発版デモの機能です。書き出した閲覧ページは npm 版 2.1.0 で動きます。
 
 ### 自分の3Dモデルに設定画面を組み込む
 
@@ -206,8 +215,8 @@ webpack の例は[こちら](examples/installation/webpack)を参照してくだ
 ### 3. Script タグ
 [`dist/three-story-controls.min.js`](dist/three-story-controls.min.js)をダウンロードするか、[CDN リンク](https://unpkg.com/@kagawa0710/three-story-controls@latest/dist/three-story-controls.min.js)を使用し、three.js と gsap と共に HTML ファイルに script タグでインクルードします。これによりグローバル変数 `ThreeStoryControls` が公開されます。詳細は[こちら](examples/installation/script-src)を参照してください：
   ```html
-  <script src="https://unpkg.com/three@0.137.0/build/three.min.js"></script>
-  <script src="https://unpkg.com/gsap@3.6.1/dist/gsap.min.js"></script>
+  <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
+  <script src="https://unpkg.com/gsap@3.15.0/dist/gsap.min.js"></script>
   <script src='three-story-controls.min.js'></script>
   ```
 
@@ -336,7 +345,7 @@ class MyCustomControls implements BaseControls {
 ---
 
 ## API とデモ
-API ドキュメントは[こちら](docs/three-story-controls.md)、デモは[こちら](https://kagawa0710.github.io/three-story-controls/)で確認できます。デモのコードは [`examples/demos`](examples/demos) にあります。
+API ドキュメントは[こちら](docs/three-story-controls.md)、デモは[こちら](https://kagawa0710.github.io/three-story-controls/examples/demos/)で確認できます。デモのコードは [`examples/demos`](examples/demos) にあります。
 
 ---
 
@@ -349,6 +358,4 @@ API ドキュメントは[こちら](docs/three-story-controls.md)、デモは[�
 
 ## クレジット
 
-これは [nytimes/three-story-controls](https://github.com/nytimes/three-story-controls) のフォークです。オリジナルは The New York Times の Research & Development チームが開発しました。詳細は [rd.nytimes.com](https://rd.nytimes.com) をご覧ください。
-
-このフォークは **gawatech** がメンテナンスしており、そのままの状態でご利用いただけます。
+現在のメンテナーは **kagawa0710** です。原版は The New York Times R&D チームが開発しました。著作権表示と利用条件は [LICENSE](LICENSE) をご覧ください。

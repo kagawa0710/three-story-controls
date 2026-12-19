@@ -1,3 +1,9 @@
+## Unreleased
+
+- Open local GLB and glTF models, record a camera view for each label and export viewer HTML from the demo.
+- Support touch and mouse camera adjustments in the editor, with optional model-loading and HTML generation callbacks.
+- Route examples, API documentation and reporting guidance to the maintained project.
+
 ## v2.1.0
 
 - Add a Japanese annotation editor and read-only viewer for Three.js meshes and groups, with preview, local persistence and JSON import and export.

@@ -1,4 +1,4 @@
-import { Vector3, EventDispatcher, Object3D, PerspectiveCamera, Quaternion, Euler, AnimationMixer, Matrix4, VectorKeyframeTrack, QuaternionKeyframeTrack, NumberKeyframeTrack, AnimationClip, Vector2, Raycaster } from 'three';
+import { Vector3, EventDispatcher, Object3D, PerspectiveCamera, Quaternion, Euler, AnimationMixer, Matrix4, VectorKeyframeTrack, QuaternionKeyframeTrack, NumberKeyframeTrack, AnimationClip, Vector2, Spherical, Raycaster } from 'three';
 import gsap from 'gsap';
 
 /**
@@ -229,7 +229,7 @@ const ActionMappingByUpAxis = {
  *
  * Additionally, the default setup assumes that the rig will move forward/backward (`Dolly`) in the direction the camera is panned to.
  * This can be configured through {@link CameraRig.translateAlong | translateAlong property}.
- * It can also be overwritten by providing the component name to the {@link CameraRig.do | do() method}, see {@link https://github.com/nytimes/three-story-controls/blob/main/src/controlschemes/ThreeDOFControls.ts#L96 | ThreeDOFControls implementation} for an example.
+ * It can also be overwritten by providing the component name to the {@link CameraRig.do | do() method}, see {@link https://github.com/kagawa0710/three-story-controls/blob/dev/src/controlschemes/ThreeDOFControls.ts | ThreeDOFControls implementation} for an example.
  *
  * To move the rig along a specified path, use the {@link CameraRig.setAnimationClip | setAnimationClip() method},
  *  and set the names for the `Translation` and `Rotation` objects to match those of the clip. The clip should have a `VectorKeyframeTrack` for the outer position/translation object,
@@ -1203,7 +1203,7 @@ const defaultProps$4 = {
  *
  * See {@link three-story-controls#FreeMovementControlsProps} for all properties that can be passed to the constructor.
  *
- * {@link https://nytimes.github.io/three-story-controls/examples/demos/freemove | DEMO }
+ * {@link https://kagawa0710.github.io/three-story-controls/examples/demos/freemove | DEMO }
  *
  * @example
  * ```js
@@ -1342,7 +1342,7 @@ const applyPiecewiseEasing = (t, segments) => {
  *
  * See {@link three-story-controls#ScrollControlsProps} for all properties that can be passed to the constructor.
  *
- * {@link https://nytimes.github.io/three-story-controls/examples/demos/scroll-controls/ | DEMO }
+ * {@link https://kagawa0710.github.io/three-story-controls/examples/demos/scroll-controls/ | DEMO }
  *
  * @example
  * ```js
@@ -1723,7 +1723,7 @@ const defaultProps$1 = {
  *
  * See {@link three-story-controls#UpdatePOIsEvent} and {@link three-story-controls#ExitPOIsEvent} for emitted event signatures.
  *
- * {@link https://nytimes.github.io/three-story-controls/examples/demos/path-points/ | DEMO }
+ * {@link https://kagawa0710.github.io/three-story-controls/examples/demos/path-points/ | DEMO }
  * @example
  * ```js
  *
@@ -1876,7 +1876,7 @@ const defaultProps = {
  *
  * See {@link three-story-controls#ThreeDOFControlsProps} for all properties that can be passed to the constructor.
  *
- * {@link https://nytimes.github.io/three-story-controls/examples/demos/scroll-controls/ | DEMO w/ scroll controls}
+ * {@link https://kagawa0710.github.io/three-story-controls/examples/demos/scroll-controls/ | DEMO w/ scroll controls}
  *
  * @example
  * ```js
@@ -2248,7 +2248,7 @@ const DOMClass = {
  *
  * The data can be exported as a JSON file that can then be used with different control schemes.
  *
- * {@link https://nytimes.github.io/three-story-controls/examples/demos/camera-helper | DEMO }
+ * {@link https://kagawa0710.github.io/three-story-controls/examples/demos/camera-helper | DEMO }
  *
  * @example
  * Here's an example of initializing the CameraHelper
@@ -3169,6 +3169,7 @@ function createPanel(root, options, signal, render, updateLabel) {
         $('#empty').hidden = !!point;
         $('#add').disabled = points.length >= maxPoints;
         $('#add').title = points.length >= maxPoints ? 'ラベルは20件まで追加できます' : 'ラベルを追加';
+        $('#capture').disabled = $('#recall').disabled = !point;
         if (!point)
             return;
         selection.replaceChildren(...points.map((p, n) => new Option(optionText(p, n), String(n))));
@@ -3181,6 +3182,91 @@ function createPanel(root, options, signal, render, updateLabel) {
         visible.checked = point.visible;
         sync();
     }
+    const modelTools = $('.model-tools');
+    $('.model-tools span').textContent = options.modelName || 'GLB / glTF をドロップ';
+    const input = $('#model-input');
+    const zone = $('.drop-zone');
+    const story = $('.story');
+    let loading = false;
+    function open(files) {
+        return __awaiter(this, void 0, void 0, function* () {
+            if (!files.length || !options.onOpenModel || loading || mode !== 'edit')
+                return;
+            if (dirty() && !confirm('未保存の変更を破棄して、別のモデルを開きますか？'))
+                return;
+            loading = true;
+            zone.hidden = false;
+            zone.textContent = 'モデルを読み込み中…';
+            story.inert = true;
+            try {
+                yield options.onOpenModel(files);
+            }
+            catch (error) {
+                if (!signal.aborted)
+                    notify(error instanceof Error ? error.message : 'モデルを読み込めません。');
+            }
+            finally {
+                story.inert = false;
+                zone.hidden = true;
+                loading = false;
+            }
+        });
+    }
+    $('#open-model').onclick = () => input.click();
+    input.onchange = () => {
+        const files = Array.from(input.files);
+        input.value = '';
+        open(files);
+    };
+    if (options.onOpenModel) {
+        story.ondragover = (event) => {
+            if (!event.dataTransfer.types.includes('Files'))
+                return;
+            event.preventDefault();
+            if (loading || mode !== 'edit')
+                return;
+            zone.textContent = 'GLB または glTF と関連ファイルをドロップ';
+            zone.hidden = false;
+        };
+        story.ondragleave = (event) => {
+            if (!loading && !story.contains(event.relatedTarget))
+                zone.hidden = true;
+        };
+        story.ondrop = (event) => {
+            event.preventDefault();
+            zone.hidden = true;
+            open(Array.from(event.dataTransfer.files));
+        };
+    }
+    const dialog = $('dialog');
+    const code = $('dialog textarea');
+    const status = $('.code-actions span');
+    $('#code').onclick = () => __awaiter(this, void 0, void 0, function* () {
+        if (!valid() || !options.generateCode)
+            return;
+        try {
+            code.value = yield options.generateCode(structuredClone(points));
+            if (signal.aborted)
+                return;
+            status.textContent = '';
+            dialog.showModal();
+        }
+        catch (_a) {
+            notify('コードを生成できません。通信環境を確認してください。');
+        }
+    });
+    $('#close-code').onclick = () => dialog.close();
+    $('#copy-code').onclick = () => __awaiter(this, void 0, void 0, function* () {
+        try {
+            yield navigator.clipboard.writeText(code.value);
+            status.textContent = 'コピーしました';
+        }
+        catch (_a) {
+            code.select();
+            status.textContent = '選択範囲をコピーしてください';
+        }
+    });
+    $('#download-code').onclick = () => download(code.value, 'story.html', 'text/html');
     function show(nextMode, i = index) {
         var _a;
         setPicking(null);
@@ -3189,6 +3275,9 @@ function createPanel(root, options, signal, render, updateLabel) {
         const preview = mode === 'preview';
         $('.story').classList.toggle('editing', editing);
         panel.hidden = !editing;
+        modelTools.hidden = !editing || !options.onOpenModel;
+        $('.camera-tools').hidden = !editing;
+        $('#code').hidden = !editing || !options.generateCode;
         $('article').hidden = editing;
         $('#preview-status').hidden = !preview;
         $('#preview-status').textContent = dirty() ? 'プレビュー中・未保存' : 'プレビュー中';
@@ -3349,12 +3438,15 @@ function createPanel(root, options, signal, render, updateLabel) {
     $('#export').onclick = () => {
         if (!valid())
             return;
+        download(serializeAnnotations(points), 'annotations.json', 'application/json');
+    };
+    function download(text, name, type) {
         const link = document.createElement('a');
-        link.href = URL.createObjectURL(new Blob([serializeAnnotations(points)], { type: 'application/json' }));
-        link.download = 'annotations.json';
+        link.href = URL.createObjectURL(new Blob([text], { type }));
+        link.download = name;
         link.click();
         setTimeout(() => URL.revokeObjectURL(link.href), 1000);
-    };
+    }
     return {
         start() {
             show(options.startEditing && !readOnly ? 'edit' : 'read');
@@ -3369,6 +3461,13 @@ function createPanel(root, options, signal, render, updateLabel) {
                 select(i);
             else
                 index = i;
+        },
+        current,
+        capture(view) {
+            if (!current())
+                return;
+            patch(view);
+            notify('「' + current().title + '」の視点を記録しました。保存して表示で確定します。');
         },
         get picking() {
             return picking;
@@ -3390,9 +3489,98 @@ function createPanel(root, options, signal, render, updateLabel) {
     };
 }
 
-var template = "<div class=\"story\" lang=\"ja\">\n  <header>\n    <a class=\"brand\">\n      <svg viewBox=\"0 0 32 32\"><path d=\"m16 2 12 7v14l-12 7-12-7V9L16 2Zm0 28V16L4 9m12 7 12-7M10 5.5l12 7V19\"/></svg>\n      <span lang=\"en\">Three Story Controls</span>\n    </a>\n    <a target=\"_blank\" rel=\"noopener\" class=\"source\" aria-label=\"ソースコード\">\n      <svg viewBox=\"0 0 24 24\"><path d=\"m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16\"/></svg>\n    </a>\n    <button id=\"edit\" disabled>\n      <svg viewBox=\"0 0 24 24\"><path d=\"M3 6h4m5 0h9M3 18h9m5 0h4\"/><circle cx=\"9.5\" cy=\"6\" r=\"2.5\"/><circle cx=\"14.5\" cy=\"18\" r=\"2.5\"/></svg>\n      <span>アノテーション設定</span>\n    </button>\n    <button id=\"preview\" hidden>\n      <svg viewBox=\"0 0 24 24\"><path d=\"M2 12Q12 -3 22 12Q12 27 2 12Z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/></svg>\n      プレビュー\n    </button>\n    <button id=\"save\" hidden>保存して表示</button>\n  </header>\n  <main>\n    <section class=\"viewer\" aria-label=\"3Dモデル\">\n      <div class=\"viewport\"></div>\n      <div class=\"annotations\"></div>\n      <div class=\"pick-note\" hidden>\n        <span role=\"status\">モデル上で位置を選んでください</span>\n        <button id=\"cancel-pick\">やめる</button>\n      </div>\n      <button class=\"toggle\" aria-pressed=\"true\">\n        <svg viewBox=\"0 0 24 24\"><path d=\"M2 12Q12 -3 22 12Q12 27 2 12Z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/></svg>\n        ラベル\n      </button>\n    </section>\n    <article>\n      <p id=\"preview-status\" hidden>プレビュー中・未保存</p>\n      <h1></h1>\n      <p class=\"caption\" aria-live=\"polite\" aria-atomic=\"true\"></p>\n      <nav aria-label=\"見どころ\"></nav>\n      <div class=\"pagination\">\n        <button class=\"previous\" aria-label=\"前の視点\">\n          <svg viewBox=\"0 0 24 24\"><path d=\"M20 12H4m7-7-7 7 7 7\"/></svg>\n        </button>\n        <span class=\"counter\"></span>\n        <button class=\"next\" aria-label=\"次の視点\">\n          <svg viewBox=\"0 0 24 24\"><path d=\"M4 12h16m-7-7 7 7-7 7\"/></svg>\n        </button>\n      </div>\n    </article>\n    <aside hidden>\n      <div class=\"editor-heading\">\n        <h1>アノテーション</h1>\n        <button id=\"add\"><svg viewBox=\"0 0 24 24\"><path d=\"M12 4v16M4 12h16\"/></svg>追加</button>\n      </div>\n      <div class=\"selection tools\">\n        <select id=\"selection\" aria-label=\"編集するラベル\"></select>\n        <button id=\"up\" aria-label=\"上へ移動\" title=\"上へ移動\"><svg viewBox=\"0 0 24 24\"><path d=\"M12 20V4m-7 7 7-7 7 7\"/></svg></button>\n        <button id=\"down\" aria-label=\"下へ移動\" title=\"下へ移動\"><svg viewBox=\"0 0 24 24\"><path d=\"M12 4v16m-7-7 7 7 7-7\"/></svg></button>\n        <button id=\"delete\" aria-label=\"削除\" title=\"削除\"><svg viewBox=\"0 0 24 24\"><path d=\"M3 6h18M9 6V3h6v3m-10 0 1 15h12l1-15M10 10v7m4-7v7\"/></svg></button>\n      </div>\n      <p id=\"empty\" hidden>「追加」を押して、モデル上に最初のラベルを置きましょう。</p>\n      <form>\n        <label>ラベル名<input id=\"title\" maxlength=\"24\" required autocomplete=\"off\"></label>\n        <label>説明文<textarea id=\"caption\" rows=\"4\" maxlength=\"240\"></textarea></label>\n        <div class=\"setting\">\n          <span id=\"color-label\">アクセント</span>\n          <div id=\"colors\" role=\"group\" aria-labelledby=\"color-label\"></div>\n        </div>\n        <div class=\"setting\">\n          <span id=\"direction\">ラベルの向き</span>\n          <div class=\"sides\" role=\"group\" aria-labelledby=\"direction\">\n            <button type=\"button\" value=\"left\">左</button>\n            <button type=\"button\" value=\"right\">右</button>\n          </div>\n        </div>\n        <label class=\"setting\">モデル上に表示<input id=\"visible\" type=\"checkbox\" role=\"switch\"></label>\n        <button type=\"button\" id=\"move\">\n          <svg viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"7\"/><path d=\"M12 2v5m0 10v5M2 12h5m10 0h5\"/><circle cx=\"12\" cy=\"12\" r=\"1\"/></svg>\n          モデル上で位置を変更\n        </button>\n      </form>\n      <div class=\"files\">\n        <input type=\"file\" accept=\".json,application/json\" id=\"file\" hidden>\n        <button id=\"import\">JSON 読込</button>\n        <button id=\"export\">書き出し</button>\n        <button id=\"reset\">初期設定に戻す</button>\n      </div>\n      <p class=\"storage-note\">保存先はこのブラウザです。</p>\n      <button id=\"cancel\">編集を終了</button>\n    </aside>\n    <p class=\"notice\" role=\"status\" hidden></p>\n  </main>\n</div>\n";
+function createOrbit(viewport, rig, enabled, changed, signal) {
+    const camera = rig.camera;
+    const up = rig.getAxisVectorFor(CameraAction.Pan);
+    const toY = new Quaternion().setFromUnitVectors(up, new Vector3(0, 1, 0));
+    const fromY = toY.clone().invert();
+    const focus = new Vector3();
+    const position = new Vector3();
+    const pointers = new Map();
+    let dragged = false;
+    let origin = new Vector2();
+    function apply() {
+        const quaternion = new Quaternion().setFromRotationMatrix(new Matrix4().lookAt(position, focus, up));
+        rig.setWorldCoordinates({ position, quaternion });
+        changed();
+    }
+    function zoom(factor) {
+        const distance = position.distanceTo(focus);
+        const radius = Math.max(camera.near * 2, Math.min(distance * factor, camera.far * 0.8));
+        position.sub(focus).setLength(radius).add(focus);
+        apply();
+    }
+    function pan(dx, dy) {
+        const unit = (2 * position.distanceTo(focus) * Math.tan((camera.fov * Math.PI) / 360)) / viewport.clientHeight;
+        const offset = new Vector3(-dx * unit, dy * unit, 0).applyQuaternion(rig.getWorldCoordinates().quaternion);
+        position.add(offset);
+        focus.add(offset);
+    }
+    viewport.addEventListener('wheel', (event) => {
+        if (!enabled())
+            return;
+        event.preventDefault();
+        const delta = event.deltaY * (event.deltaMode === 0 ? 1 : 16);
+        zoom(Math.exp(Math.max(-0.4, Math.min(delta * 0.0015, 0.4))));
+    }, { passive: false, signal });
+    viewport.addEventListener('pointerdown', (event) => {
+        if (!enabled() || event.button !== 0)
+            return;
+        const point = new Vector2(event.clientX, event.clientY);
+        if (!pointers.size)
+            origin = point.clone();
+        pointers.set(event.pointerId, point);
+        dragged = pointers.size > 1;
+        viewport.setPointerCapture(event.pointerId);
+    }, { signal });
+    viewport.addEventListener('pointermove', (event) => {
+        const last = pointers.get(event.pointerId);
+        if (!last || !enabled())
+            return;
+        const next = new Vector2(event.clientX, event.clientY);
+        if (!dragged && origin.distanceTo(next) < 4)
+            return;
+        dragged = true;
+        const dx = next.x - last.x;
+        const dy = next.y - last.y;
+        const other = [...pointers.values()].find((point) => point !== last);
+        if (other) {
+            pan(dx / 2, dy / 2);
+            zoom(Math.max(1, last.distanceTo(other)) / Math.max(1, next.distanceTo(other)));
+        }
+        else if (event.shiftKey) {
+            pan(dx, dy);
+            apply();
+        }
+        else {
+            const angles = new Spherical().setFromVector3(position.clone().sub(focus).applyQuaternion(toY));
+            angles.theta -= dx * 0.008;
+            angles.phi -= dy * 0.008;
+            position.setFromSpherical(angles.makeSafe()).applyQuaternion(fromY).add(focus);
+            apply();
+        }
+        last.copy(next);
+    }, { signal });
+    for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+        viewport.addEventListener(type, (event) => pointers.delete(event.pointerId), { signal });
+    }
+    return {
+        set(eye, aim) {
+            position.copy(eye);
+            focus.copy(aim);
+            apply();
+        },
+        zoom,
+        focus,
+        get dragged() {
+            return dragged;
+        },
+    };
+}
 
-var css = ":host {\n  display: block;\n  height: 100%;\n  min-height: 300px;\n  container-type: size;\n  overflow: auto;\n  position: relative;\n}\n.story { min-height: 100% }\n.brand:not([href]) { cursor: default }\n.story {\n  color-scheme: dark;\n  --gold: #ffcd82;\n  --ink: #101928;\n  --muted: #bacbdc;\n  --line: #a1bdd13d;\n  --gutter: clamp(24px, 5cqw, 90px);\n  font: 16px/1.6 system-ui, \"Hiragino Sans\", sans-serif;\n  color: #f5f7fc;\n  background: var(--ink);\n  scrollbar-color: #496780 var(--ink);\n}\n\n* { box-sizing: border-box }\n::selection { background: var(--gold); color: var(--ink) }\n.story, p, h1 { margin: 0 }\n.story {\n  background: radial-gradient(ellipse 52% 78% at 71% 48%, #274e67, #172a42 60%, var(--ink));\n  font-variant-numeric: tabular-nums;\n}\nbutton, a {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  gap: 10px;\n  color: inherit;\n  background: none;\n  font: inherit;\n  font-size: 14px;\n  text-decoration: none;\n  cursor: pointer;\n  min-height: 44px;\n  border: 0;\n  padding: 0;\n  transition: color 150ms, background-color 150ms, border-color 150ms;\n}\n:is(button, a):focus-visible { outline: 3px solid #9ae4f4; outline-offset: 3px }\n:is(button, a):hover { color: var(--gold) }\nsvg {\n  width: 20px;\n  height: 20px;\n  fill: none;\n  stroke: currentColor;\n  stroke-width: 1.65;\n  stroke-linecap: round;\n  stroke-linejoin: round;\n}\nheader {\n  display: flex;\n  align-items: center;\n  height: 72px;\n  padding: 0 var(--gutter);\n  border-bottom: 1px solid var(--line);\n}\n.brand { gap: 12px; font-weight: 650; font-size: 17px; letter-spacing: -0.02em; margin-right: auto }\n.brand svg { width: 30px; height: 30px; color: var(--gold) }\nheader { gap: 12px; background: #101928b3 }\nheader button, .source, #move, .tools button, #add {\n  padding: 0 16px;\n  min-height: 40px;\n  border: 1px solid var(--line);\n  border-radius: 8px;\n}\n.source { width: 40px; padding: 0 }\nheader button:hover, .source:hover, #move:hover, .tools button:hover { background: #ffffff0c; border-color: #869ab5 }\n#save, #add { background: var(--gold); color: var(--ink); font-weight: 650; border: 0 }\n#save:hover, #add:hover { background: #ffe0ad }\n#preview-status { color: var(--gold); font-size: 14px; margin-bottom: 10px }\nmain {\n  min-height: calc(100cqh - 72px);\n  max-width: 1750px;\n  margin: auto;\n  display: grid;\n  grid-template-columns: clamp(280px, 28cqw, 430px) 1fr;\n  padding-left: var(--gutter);\n}\narticle {\n  grid-area: 1 / 1;\n  align-self: center;\n  padding: 40px 0;\n}\nh1 {\n  font: 600 clamp(38px, 4.15cqw, 68px)/1.35 \"Hiragino Mincho ProN\", \"Yu Mincho\", serif;\n  letter-spacing: 0.045em;\n  overflow-wrap: anywhere;\n}\nh1.long-title { font-size: clamp(24px, 2.4cqw, 38px) }\n.caption {\n  font-size: clamp(15px, 1.22cqw, 18px);\n  line-height: 1.95;\n  min-height: 5.85em;\n  margin: 20px 0 36px;\n  color: #d5e1f0;\n  text-wrap: pretty;\n  overflow-wrap: anywhere;\n  white-space: pre-line;\n}\nnav { border-top: 1px solid var(--line); max-height: 38svh; overflow-y: auto; padding-inline: 4px }\nnav button {\n  width: 100%;\n  justify-content: flex-start;\n  gap: 22px;\n  text-align: left;\n  overflow-wrap: anywhere;\n  font-size: 16px;\n  padding: 0 8px;\n  min-height: clamp(56px, 7.7vh, 80px);\n  border-bottom: 1px solid var(--line);\n  color: var(--muted);\n}\nnav span { font-size: 13px; letter-spacing: 0.04em }\nnav button:not([aria-current]):hover { color: #fff }\nnav button[aria-current] { color: var(--accent); font-weight: 650 }\nnav button::after {\n  content: \"\";\n  flex: none;\n  width: 7px;\n  height: 7px;\n  border-top: 1.5px solid;\n  border-right: 1.5px solid;\n  transform: rotate(45deg);\n  margin-left: auto;\n}\nnav button[aria-current]::after {\n  background: currentColor;\n  border-radius: 50%;\n  transform: none;\n}\n.pagination {\n  display: flex;\n  align-items: center;\n  gap: 20px;\n  margin-top: 36px;\n}\n.counter { font-size: 14px; color: var(--muted); word-spacing: 5px }\n.pagination button {\n  width: 46px;\n  height: 46px;\n  border: 1px solid #7790a9;\n  border-radius: 50%;\n}\n.pagination button:hover { border-color: currentColor }\n.viewer {\n  grid-column: 2;\n  position: relative;\n  overflow: hidden;\n  min-height: 480px;\n}\n.viewport, .annotations { position: absolute; inset: 0 }\n.annotations { pointer-events: none; container-type: inline-size }\n.viewport { mask-image: linear-gradient(to right, transparent, black 9%); touch-action: pan-y pinch-zoom }\n.viewport canvas { display: block; width: 100%; height: 100% }\n.toggle {\n  position: absolute;\n  top: 24px;\n  right: var(--gutter);\n  border-radius: 24px;\n  padding: 0 16px;\n  border: 1px solid var(--line);\n  background: #101928cf;\n}\n.toggle[aria-pressed=false] svg { opacity: 0.55 }\n.toggle[aria-pressed=false] { text-decoration: line-through }\n\n.pin {\n  position: absolute;\n  translate: -50% -50%;\n  width: 24px;\n  min-height: 24px;\n  pointer-events: auto;\n  color: var(--accent);\n  white-space: nowrap;\n}\n.pin::before, .pin::after { content: \"\"; position: absolute }\n.pin::before {\n  left: 50%;\n  width: var(--line-length);\n  height: 1px;\n  background: var(--accent);\n  transform-origin: left center;\n  transform: rotate(var(--angle));\n}\n.pin::after {\n  width: 8px;\n  height: 8px;\n  border: 4px solid #102339db;\n  border-radius: 50%;\n  background: var(--accent);\n  box-shadow: 0 0 0 1px var(--accent);\n}\n.pin span {\n  position: absolute;\n  left: calc(50% + var(--arm));\n  translate: 0 var(--shift);\n  max-width: min(18em, 40cqw);\n  text-overflow: ellipsis;\n  overflow: hidden;\n  background: #101d31f5;\n  color: #f1f6ff;\n  padding: 7px 15px;\n  border: 1px solid color-mix(in srgb, var(--accent) 65%, #142339);\n  border-radius: 9px;\n  font-weight: 550;\n  box-shadow: 0 5px 16px #06102130;\n}\n.pin.left span { left: auto; right: calc(50% + var(--arm)) }\n.pin:is([aria-current], :hover, :focus-visible) { z-index: 1 }\n.pin:is([aria-current], :hover, :focus-visible) span { background: var(--accent); color: var(--ink) }\n.pin[aria-current]::after { outline: 4px solid color-mix(in srgb, var(--accent) 30%, transparent) }\n.pin.unlisted span { border-style: dashed; opacity: 0.6 }\n.picking :is(.annotations, .pin) { pointer-events: none; visibility: hidden }\n.picking .viewport { cursor: crosshair }\n.pick-note, .notice {\n  position: absolute;\n  left: 50%;\n  top: 16px;\n  transform: translateX(-50%);\n  width: max-content;\n  max-width: 95%;\n  border-radius: 10px;\n  display: flex;\n  align-items: center;\n  gap: 18px;\n  padding: 0 16px;\n  background: #0c1627;\n  color: #f2f7ff;\n  font-size: 14px;\n  box-shadow: 0 6px 16px #03132933;\n  z-index: 2;\n}\n.pick-note button { color: var(--gold) }\n.notice { position: absolute; width: fit-content; padding: 12px 18px; top: auto; bottom: 26px; background: #e6f6ff; color: var(--ink) }\n.editing main { grid-template-columns: clamp(355px, 32cqw, 460px) 1fr; padding-left: 0 }\n.editing .viewer { height: calc(100cqh - 72px); min-height: 0 }\n.editing .viewport { mask-image: none }\naside {\n  grid-area: 1 / 1;\n  height: calc(100cqh - 72px);\n  padding: 26px clamp(20px, 2cqw, 36px);\n  background: #142135;\n  border-right: 1px solid var(--line);\n  overflow: auto;\n  font-size: 14px;\n}\n.editor-heading, .tools, .setting, .files, #colors, .sides {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n}\n.editor-heading { margin-bottom: 18px }\n.editor-heading h1 { font: 650 21px/1.4 system-ui; letter-spacing: 0 }\n#add { gap: 5px; padding: 0 13px }\n.tools { gap: 5px }\n.tools button { padding: 0; width: 38px; flex-shrink: 0 }\n#delete:hover { color: #ffaba4 }\n:disabled { opacity: 0.4; cursor: default }\ninput, select, textarea {\n  font: inherit;\n  font-size: 15px;\n  background: #0c182a;\n  border: 1px solid #445875;\n  border-radius: 7px;\n  width: 100%;\n  min-width: 0;\n  padding: 9px 12px;\n  color: #f6f9ff;\n  accent-color: var(--gold);\n}\nselect { height: 42px; text-overflow: ellipsis }\nform { margin: 22px 0 0; border-block: 1px solid var(--line); padding: 18px 0; color: #d5e1f0 }\nform > label { display: block; margin-bottom: 14px }\ninput, textarea { margin-top: 6px; display: block }\ntextarea { line-height: 1.6; resize: vertical; min-height: 5em }\n:is(select, input, textarea):focus-visible { outline: 2px solid var(--gold); outline-offset: 1px }\n.setting { min-height: 44px; margin: 6px 0 }\n#colors button { width: 34px; min-height: 40px }\n#colors button::before {\n  content: \"\"; width: 22px; height: 22px; border-radius: 50%; background: var(--swatch);\n}\n#colors button[aria-pressed=true]::before { outline: 2px solid var(--swatch); outline-offset: 3px }\n.sides { border-radius: 7px; background: #0c182a; padding: 3px }\n.sides button { width: 62px; min-height: 32px; border-radius: 5px }\n.sides [aria-pressed=true] { background: #364b63; color: #fff }\n#visible {\n  appearance: none;\n  background: #536880;\n  width: 42px;\n  height: 24px;\n  border: 0;\n  border-radius: 18px;\n  padding: 3px;\n  margin: 0;\n  cursor: pointer;\n}\n#visible::before { content: \"\"; display: block; width: 18px; height: 18px; background: white; border-radius: 50% }\n#visible:checked { background: var(--gold) }\n#visible:checked::before { transform: translateX(18px); background: var(--ink) }\n#move { width: 100%; margin-top: 12px; color: #f6f9ff; min-height: 44px }\n.files { margin: 10px 0; gap: 14px; justify-content: flex-start; flex-wrap: wrap }\n.files button { font-size: 13px }\n#reset { margin-left: auto }\n.storage-note, #cancel { color: var(--muted); font-size: 13px }\n#cancel { text-decoration: underline; text-underline-offset: 4px }\n#empty { margin: 24px 0; color: var(--muted) }\n[hidden] { display: none }\n@container (max-width: 840px) {\n  .story { background: radial-gradient(ellipse 85% 46% at 50% 25%, #274e67, var(--ink)) }\n  header { height: 56px }\n  .editing header { position: sticky; top: 0; z-index: 3; background: var(--ink) }\n  .editing .viewer { scroll-margin-top: 56px }\n  header { padding-inline: 16px; gap: 6px }\n  header button { padding: 0 10px; font-size: 13px; gap: 6px }\n  .brand { font-size: 14px; gap: 8px }\n  .source { display: none }\n  .editing .viewer { height: clamp(260px, 42svh, 440px) }\n  aside { height: auto; border: none; border-top: 1px solid var(--line); padding: 18px var(--gutter) }\n  input, select, textarea { font-size: 16px }\n  .pick-note { top: 5px; font-size: 13px }\n  .pick-note button { min-height: 38px }\n  main { display: flex; flex-direction: column; padding: 0 }\n  .viewer { min-height: 0; height: clamp(300px, 48svh, 540px) }\n  .viewport { mask-image: linear-gradient(to top, transparent, black 7%) }\n  .toggle { top: 4px; right: 12px; font-size: 12px; border: 0; background: transparent; padding: 0 6px }\n  .pin { font-size: 12px }\n  .pin span { padding: 4px 8px }\n  article { width: 100%; padding: 0 var(--gutter) 24px; position: relative }\n  article h1 { font-size: clamp(22px, 6.6cqw, 32px); line-height: 44px; margin-right: 143px }\n  article .long-title { font-size: 21px; line-height: 1.5; padding-top: 6px }\n  .pagination { position: absolute; right: var(--gutter); top: 0; gap: 10px; margin: 0 }\n  .pagination button { width: 44px; height: 44px }\n  .counter { font-size: 12px; word-spacing: 0 }\n  .caption { margin: 12px 0 16px; line-height: 1.8; min-height: 5.4em }\n  nav { display: grid; grid-template-columns: 1fr 1fr; column-gap: 16px; border: none }\n  nav button { min-height: 50px; padding: 0; font-size: 14px; gap: 10px }\n  nav span { font-size: 12px }\n}\n@container (max-width: 360px) {\n  .story { --gutter: 16px }\n  .counter { display: none }\n  article h1 { margin-right: 104px }\n  .files { gap: 10px }\n}\n\n@container (max-width: 490px) {\n  .brand span { display: none }\n  .brand { min-width: 36px }\n  #colors button { width: 31px }\n}\n";
+var template = "<div class=\"story\" lang=\"ja\">\n  <header>\n    <a class=\"brand\">\n      <svg viewBox=\"0 0 32 32\"><path d=\"m16 2 12 7v14l-12 7-12-7V9L16 2Zm0 28V16L4 9m12 7 12-7M10 5.5l12 7V19\"/></svg>\n      <span lang=\"en\">Three Story Controls</span>\n    </a>\n    <a target=\"_blank\" rel=\"noopener\" class=\"source\" aria-label=\"ソースコード\">\n      <svg viewBox=\"0 0 24 24\"><path d=\"m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16\"/></svg>\n    </a>\n    <button id=\"edit\" disabled>\n      <svg viewBox=\"0 0 24 24\"><path d=\"M3 6h4m5 0h9M3 18h9m5 0h4\"/><circle cx=\"9.5\" cy=\"6\" r=\"2.5\"/><circle cx=\"14.5\" cy=\"18\" r=\"2.5\"/></svg>\n      <span>アノテーション設定</span>\n    </button>\n    <button id=\"code\" hidden aria-label=\"コード生成\" title=\"コード生成\">\n      <svg viewBox=\"0 0 24 24\"><path d=\"m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16\"/></svg>\n      <span>コード生成</span>\n    </button>\n    <button id=\"preview\" hidden>\n      <svg viewBox=\"0 0 24 24\"><path d=\"M2 12Q12 -3 22 12Q12 27 2 12Z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/></svg>\n      プレビュー\n    </button>\n    <button id=\"save\" hidden>保存して表示</button>\n  </header>\n  <dialog aria-labelledby=\"code-title\">\n    <div class=\"editor-heading\">\n      <h2 id=\"code-title\">閲覧用のHTML</h2>\n      <button id=\"close-code\" aria-label=\"閉じる\"><svg viewBox=\"0 0 24 24\"><path d=\"m5 5 14 14M19 5 5 19\"/></svg></button>\n    </div>\n    <p>現在のラベルと視点を含みます。自分のモデルを使う場合は、HTMLと同じ場所にモデルを置き、関連ファイルのフォルダ構成を保ってWebサーバーで開いてください。</p>\n    <textarea readonly spellcheck=\"false\" aria-label=\"HTMLコード\"></textarea>\n    <div class=\"code-actions\">\n      <span role=\"status\"></span>\n      <button id=\"download-code\">HTMLを保存</button>\n      <button id=\"copy-code\">コピー</button>\n    </div>\n  </dialog>\n  <main>\n    <section class=\"viewer\" aria-label=\"3Dモデル\">\n      <div class=\"viewport\"></div>\n      <div class=\"model-tools\" hidden>\n        <button id=\"open-model\"><svg viewBox=\"0 0 24 24\"><path d=\"M12 16V3m-5 5 5-5 5 5M4 14v6h16v-6\"/></svg>モデルを開く</button>\n        <input id=\"model-input\" type=\"file\" multiple hidden accept=\".glb,.gltf,.bin,.jpg,.jpeg,.webp,.png,.avif,.ktx2\">\n        <span></span>\n      </div>\n      <div class=\"drop-zone\" hidden>GLB または glTF と関連ファイルをドロップ</div>\n      <div class=\"camera-tools\" hidden>\n        <p>ドラッグで回転 · Shift＋ドラッグで移動 · ホイールで拡大縮小</p>\n        <div>\n          <button id=\"home-view\" title=\"全体を表示\" aria-label=\"全体を表示\"><svg viewBox=\"0 0 24 24\"><path d=\"M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5\"/></svg></button>\n          <button id=\"zoom-out\" title=\"縮小\" aria-label=\"縮小\"><svg viewBox=\"0 0 24 24\"><path d=\"M5 12h14\"/></svg></button>\n          <button id=\"zoom-in\" title=\"拡大\" aria-label=\"拡大\"><svg viewBox=\"0 0 24 24\"><path d=\"M5 12h14M12 5v14\"/></svg></button>\n          <button id=\"recall\" title=\"選択したラベルの視点を表示\" aria-label=\"記録した視点を表示\"><svg viewBox=\"0 0 24 24\"><path d=\"M2 12Q12 -3 22 12Q12 27 2 12Z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/></svg></button>\n          <button id=\"capture\"><svg viewBox=\"0 0 24 24\"><path d=\"M3 7h4l2-3h6l2 3h4v13H3Z\"/><circle cx=\"12\" cy=\"13\" r=\"4\"/></svg>視点を記録</button>\n        </div>\n      </div>\n      <div class=\"annotations\"></div>\n      <div class=\"pick-note\" hidden>\n        <span role=\"status\">モデル上で位置を選んでください</span>\n        <button id=\"cancel-pick\">やめる</button>\n      </div>\n      <button class=\"toggle\" aria-pressed=\"true\">\n        <svg viewBox=\"0 0 24 24\"><path d=\"M2 12Q12 -3 22 12Q12 27 2 12Z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/></svg>\n        ラベル\n      </button>\n    </section>\n    <article>\n      <p id=\"preview-status\" hidden>プレビュー中・未保存</p>\n      <h1></h1>\n      <p class=\"caption\" aria-live=\"polite\" aria-atomic=\"true\"></p>\n      <nav aria-label=\"見どころ\"></nav>\n      <div class=\"pagination\">\n        <button class=\"previous\" aria-label=\"前の視点\">\n          <svg viewBox=\"0 0 24 24\"><path d=\"M20 12H4m7-7-7 7 7 7\"/></svg>\n        </button>\n        <span class=\"counter\"></span>\n        <button class=\"next\" aria-label=\"次の視点\">\n          <svg viewBox=\"0 0 24 24\"><path d=\"M4 12h16m-7-7 7 7-7 7\"/></svg>\n        </button>\n      </div>\n    </article>\n    <aside hidden>\n      <div class=\"editor-heading\">\n        <h1>アノテーション</h1>\n        <button id=\"add\"><svg viewBox=\"0 0 24 24\"><path d=\"M12 4v16M4 12h16\"/></svg>追加</button>\n      </div>\n      <div class=\"selection tools\">\n        <select id=\"selection\" aria-label=\"編集するラベル\"></select>\n        <button id=\"up\" aria-label=\"上へ移動\" title=\"上へ移動\"><svg viewBox=\"0 0 24 24\"><path d=\"M12 20V4m-7 7 7-7 7 7\"/></svg></button>\n        <button id=\"down\" aria-label=\"下へ移動\" title=\"下へ移動\"><svg viewBox=\"0 0 24 24\"><path d=\"M12 4v16m-7-7 7 7 7-7\"/></svg></button>\n        <button id=\"delete\" aria-label=\"削除\" title=\"削除\"><svg viewBox=\"0 0 24 24\"><path d=\"M3 6h18M9 6V3h6v3m-10 0 1 15h12l1-15M10 10v7m4-7v7\"/></svg></button>\n      </div>\n      <p id=\"empty\" hidden>「追加」を押して、モデル上に最初のラベルを置きましょう。</p>\n      <form>\n        <label>ラベル名<input id=\"title\" maxlength=\"24\" required autocomplete=\"off\"></label>\n        <label>説明文<textarea id=\"caption\" rows=\"4\" maxlength=\"240\"></textarea></label>\n        <div class=\"setting\">\n          <span id=\"color-label\">アクセント</span>\n          <div id=\"colors\" role=\"group\" aria-labelledby=\"color-label\"></div>\n        </div>\n        <div class=\"setting\">\n          <span id=\"direction\">ラベルの向き</span>\n          <div class=\"sides\" role=\"group\" aria-labelledby=\"direction\">\n            <button type=\"button\" value=\"left\">左</button>\n            <button type=\"button\" value=\"right\">右</button>\n          </div>\n        </div>\n        <label class=\"setting\">モデル上に表示<input id=\"visible\" type=\"checkbox\" role=\"switch\"></label>\n        <button type=\"button\" id=\"move\">\n          <svg viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"7\"/><path d=\"M12 2v5m0 10v5M2 12h5m10 0h5\"/><circle cx=\"12\" cy=\"12\" r=\"1\"/></svg>\n          モデル上で位置を変更\n        </button>\n      </form>\n      <div class=\"files\">\n        <input type=\"file\" accept=\".json,application/json\" id=\"file\" hidden>\n        <button id=\"import\">JSON 読込</button>\n        <button id=\"export\">書き出し</button>\n        <button id=\"reset\">初期設定に戻す</button>\n      </div>\n      <p class=\"storage-note\">保存先はこのブラウザです。</p>\n      <button id=\"cancel\">編集を終了</button>\n    </aside>\n    <p class=\"notice\" role=\"status\" hidden></p>\n  </main>\n</div>\n";
+
+var css = ":host {\n  display: block;\n  height: 100%;\n  min-height: 300px;\n  container-type: size;\n  overflow: auto;\n  position: relative;\n}\n.story { min-height: 100% }\n.brand:not([href]) { cursor: default }\n.story {\n  color-scheme: dark;\n  --gold: #ffcd82;\n  --ink: #101928;\n  --muted: #bacbdc;\n  --line: #a1bdd13d;\n  --gutter: clamp(24px, 5cqw, 90px);\n  font: 16px/1.6 system-ui, \"Hiragino Sans\", sans-serif;\n  color: #f5f7fc;\n  background: var(--ink);\n  scrollbar-color: #496780 var(--ink);\n}\n\n* { box-sizing: border-box }\n::selection { background: var(--gold); color: var(--ink) }\n.story, p, h1 { margin: 0 }\n.story {\n  background: radial-gradient(ellipse 52% 78% at 71% 48%, #274e67, #172a42 60%, var(--ink));\n  font-variant-numeric: tabular-nums;\n}\nbutton, a {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  gap: 10px;\n  color: inherit;\n  background: none;\n  font: inherit;\n  font-size: 14px;\n  text-decoration: none;\n  cursor: pointer;\n  min-height: 44px;\n  border: 0;\n  padding: 0;\n  transition: color 150ms, background-color 150ms, border-color 150ms;\n}\n:is(button, a):focus-visible { outline: 3px solid #9ae4f4; outline-offset: 3px }\n:is(button, a):hover { color: var(--gold) }\nsvg {\n  width: 20px;\n  height: 20px;\n  fill: none;\n  stroke: currentColor;\n  stroke-width: 1.65;\n  stroke-linecap: round;\n  stroke-linejoin: round;\n}\nheader {\n  display: flex;\n  align-items: center;\n  height: 72px;\n  padding: 0 var(--gutter);\n  border-bottom: 1px solid var(--line);\n}\n.brand { gap: 12px; font-weight: 650; font-size: 17px; letter-spacing: -0.02em; margin-right: auto }\n.brand svg { width: 30px; height: 30px; color: var(--gold) }\nheader { gap: 12px; background: #101928b3 }\nheader button, .source, #move, .tools button, #add {\n  padding: 0 16px;\n  min-height: 40px;\n  border: 1px solid var(--line);\n  border-radius: 8px;\n}\n.source { width: 40px; padding: 0 }\nheader button:hover, .source:hover, #move:hover, .tools button:hover { background: #ffffff0c; border-color: #869ab5 }\n#save, #add { background: var(--gold); color: var(--ink); font-weight: 650; border: 0 }\n#save:hover, #add:hover { background: #ffe0ad }\n#preview-status { color: var(--gold); font-size: 14px; margin-bottom: 10px }\nmain {\n  min-height: calc(100cqh - 72px);\n  max-width: 1750px;\n  margin: auto;\n  display: grid;\n  grid-template-columns: clamp(280px, 28cqw, 430px) 1fr;\n  padding-left: var(--gutter);\n}\narticle {\n  grid-area: 1 / 1;\n  align-self: center;\n  padding: 40px 0;\n}\nh1 {\n  font: 600 clamp(38px, 4.15cqw, 68px)/1.35 \"Hiragino Mincho ProN\", \"Yu Mincho\", serif;\n  letter-spacing: 0.045em;\n  overflow-wrap: anywhere;\n}\nh1.long-title { font-size: clamp(24px, 2.4cqw, 38px) }\n.caption {\n  font-size: clamp(15px, 1.22cqw, 18px);\n  line-height: 1.95;\n  min-height: 5.85em;\n  margin: 20px 0 36px;\n  color: #d5e1f0;\n  text-wrap: pretty;\n  overflow-wrap: anywhere;\n  white-space: pre-line;\n}\nnav { border-top: 1px solid var(--line); max-height: 38svh; overflow-y: auto; padding-inline: 4px }\nnav button {\n  width: 100%;\n  justify-content: flex-start;\n  gap: 22px;\n  text-align: left;\n  overflow-wrap: anywhere;\n  font-size: 16px;\n  padding: 0 8px;\n  min-height: clamp(56px, 7.7vh, 80px);\n  border-bottom: 1px solid var(--line);\n  color: var(--muted);\n}\nnav span { font-size: 13px; letter-spacing: 0.04em }\nnav button:not([aria-current]):hover { color: #fff }\nnav button[aria-current] { color: var(--accent); font-weight: 650 }\nnav button::after {\n  content: \"\";\n  flex: none;\n  width: 7px;\n  height: 7px;\n  border-top: 1.5px solid;\n  border-right: 1.5px solid;\n  transform: rotate(45deg);\n  margin-left: auto;\n}\nnav button[aria-current]::after {\n  background: currentColor;\n  border-radius: 50%;\n  transform: none;\n}\n.pagination {\n  display: flex;\n  align-items: center;\n  gap: 20px;\n  margin-top: 36px;\n}\n.counter { font-size: 14px; color: var(--muted); word-spacing: 5px }\n.pagination button {\n  width: 46px;\n  height: 46px;\n  border: 1px solid #7790a9;\n  border-radius: 50%;\n}\n.pagination button:hover { border-color: currentColor }\n.viewer {\n  grid-column: 2;\n  position: relative;\n  overflow: hidden;\n  min-height: 480px;\n}\n.viewport, .annotations { position: absolute; inset: 0 }\n.annotations { pointer-events: none; container-type: inline-size }\n.viewport { mask-image: linear-gradient(to right, transparent, black 9%); touch-action: pan-y pinch-zoom }\n.viewport canvas { display: block; width: 100%; height: 100% }\n.toggle {\n  position: absolute;\n  top: 24px;\n  right: var(--gutter);\n  border-radius: 24px;\n  padding: 0 16px;\n  border: 1px solid var(--line);\n  background: #101928cf;\n}\n.toggle[aria-pressed=false] svg { opacity: 0.55 }\n.toggle[aria-pressed=false] { text-decoration: line-through }\n\n.pin {\n  position: absolute;\n  translate: -50% -50%;\n  width: 24px;\n  min-height: 24px;\n  pointer-events: auto;\n  color: var(--accent);\n  white-space: nowrap;\n}\n.pin::before, .pin::after { content: \"\"; position: absolute }\n.pin::before {\n  left: 50%;\n  width: var(--line-length);\n  height: 1px;\n  background: var(--accent);\n  transform-origin: left center;\n  transform: rotate(var(--angle));\n}\n.pin::after {\n  width: 8px;\n  height: 8px;\n  border: 4px solid #102339db;\n  border-radius: 50%;\n  background: var(--accent);\n  box-shadow: 0 0 0 1px var(--accent);\n}\n.pin span {\n  position: absolute;\n  left: calc(50% + var(--arm));\n  translate: 0 var(--shift);\n  max-width: min(18em, 40cqw);\n  text-overflow: ellipsis;\n  overflow: hidden;\n  background: #101d31f5;\n  color: #f1f6ff;\n  padding: 7px 15px;\n  border: 1px solid color-mix(in srgb, var(--accent) 65%, #142339);\n  border-radius: 9px;\n  font-weight: 550;\n  box-shadow: 0 5px 16px #06102130;\n}\n.pin.left span { left: auto; right: calc(50% + var(--arm)) }\n.pin:is([aria-current], :hover, :focus-visible) { z-index: 1 }\n.pin:is([aria-current], :hover, :focus-visible) span { background: var(--accent); color: var(--ink) }\n.pin[aria-current]::after { outline: 4px solid color-mix(in srgb, var(--accent) 30%, transparent) }\n.pin.unlisted span { border-style: dashed; opacity: 0.6 }\n.picking :is(.annotations, .pin) { pointer-events: none; visibility: hidden }\n.picking .viewport { cursor: crosshair }\n.pick-note, .notice {\n  position: absolute;\n  left: 50%;\n  top: 16px;\n  transform: translateX(-50%);\n  width: max-content;\n  max-width: 95%;\n  border-radius: 10px;\n  display: flex;\n  align-items: center;\n  gap: 18px;\n  padding: 0 16px;\n  background: #0c1627;\n  color: #f2f7ff;\n  font-size: 14px;\n  box-shadow: 0 6px 16px #03132933;\n  z-index: 2;\n}\n.pick-note button { color: var(--gold) }\n.notice { position: absolute; width: fit-content; padding: 12px 18px; top: auto; bottom: 26px; background: #e6f6ff; color: var(--ink) }\n.editing main { grid-template-columns: clamp(355px, 32cqw, 460px) 1fr; padding-left: 0 }\n.editing .viewer { height: calc(100cqh - 72px); min-height: 0 }\n.editing .viewport { mask-image: none }\naside {\n  grid-area: 1 / 1;\n  height: calc(100cqh - 72px);\n  padding: 26px clamp(20px, 2cqw, 36px);\n  background: #142135;\n  border-right: 1px solid var(--line);\n  overflow: auto;\n  font-size: 14px;\n}\n.editor-heading, .tools, .setting, .files, #colors, .sides {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n}\n.editor-heading { margin-bottom: 18px }\n.editor-heading h1 { font: 650 21px/1.4 system-ui; letter-spacing: 0 }\n#add { gap: 5px; padding: 0 13px }\n.tools { gap: 5px }\n.tools button { padding: 0; width: 38px; flex-shrink: 0 }\n#delete:hover { color: #ffaba4 }\n:disabled { opacity: 0.4; cursor: default }\ninput, select, textarea {\n  font: inherit;\n  font-size: 15px;\n  background: #0c182a;\n  border: 1px solid #445875;\n  border-radius: 7px;\n  width: 100%;\n  min-width: 0;\n  padding: 9px 12px;\n  color: #f6f9ff;\n  accent-color: var(--gold);\n}\nselect { height: 42px; text-overflow: ellipsis }\nform { margin: 22px 0 0; border-block: 1px solid var(--line); padding: 18px 0; color: #d5e1f0 }\nform > label { display: block; margin-bottom: 14px }\ninput, textarea { margin-top: 6px; display: block }\ntextarea { line-height: 1.6; resize: vertical; min-height: 5em }\n:is(select, input, textarea):focus-visible { outline: 2px solid var(--gold); outline-offset: 1px }\n.setting { min-height: 44px; margin: 6px 0 }\n#colors button { width: 34px; min-height: 40px }\n#colors button::before {\n  content: \"\"; width: 22px; height: 22px; border-radius: 50%; background: var(--swatch);\n}\n#colors button[aria-pressed=true]::before { outline: 2px solid var(--swatch); outline-offset: 3px }\n.sides { border-radius: 7px; background: #0c182a; padding: 3px }\n.sides button { width: 62px; min-height: 32px; border-radius: 5px }\n.sides [aria-pressed=true] { background: #364b63; color: #fff }\n#visible {\n  appearance: none;\n  background: #536880;\n  width: 42px;\n  height: 24px;\n  border: 0;\n  border-radius: 18px;\n  padding: 3px;\n  margin: 0;\n  cursor: pointer;\n}\n#visible::before { content: \"\"; display: block; width: 18px; height: 18px; background: white; border-radius: 50% }\n#visible:checked { background: var(--gold) }\n#visible:checked::before { transform: translateX(18px); background: var(--ink) }\n#move { width: 100%; margin-top: 12px; color: #f6f9ff; min-height: 44px }\n.files { margin: 10px 0; gap: 14px; justify-content: flex-start; flex-wrap: wrap }\n.files button { font-size: 13px }\n#reset { margin-left: auto }\n.storage-note, #cancel { color: var(--muted); font-size: 13px }\n#cancel { text-decoration: underline; text-underline-offset: 4px }\n#empty { margin: 24px 0; color: var(--muted) }\n@container (max-width: 840px) {\n  .story { background: radial-gradient(ellipse 85% 46% at 50% 25%, #274e67, var(--ink)) }\n  header { height: 56px }\n  .editing header { position: sticky; top: 0; z-index: 3; background: var(--ink) }\n  .editing .viewer { scroll-margin-top: 56px }\n  header { padding-inline: 16px; gap: 6px }\n  header button { padding: 0 10px; font-size: 13px; gap: 6px }\n  .brand { font-size: 14px; gap: 8px }\n  .source { display: none }\n  aside { height: auto; border: none; border-top: 1px solid var(--line); padding: 18px var(--gutter) }\n  input, select, textarea { font-size: 16px }\n  .pick-note { top: 5px; font-size: 13px }\n  .pick-note button { min-height: 38px }\n  main { display: flex; flex-direction: column; padding: 0 }\n  .viewer { min-height: 0; height: clamp(300px, 48svh, 540px) }\n  .viewport { mask-image: linear-gradient(to top, transparent, black 7%) }\n  .toggle { top: 4px; right: 12px; font-size: 12px; border: 0; background: transparent; padding: 0 6px }\n  .pin { font-size: 12px }\n  .pin span { padding: 4px 8px }\n  article { width: 100%; padding: 0 var(--gutter) 24px; position: relative }\n  article h1 { font-size: clamp(22px, 6.6cqw, 32px); line-height: 44px; margin-right: 143px }\n  article .long-title { font-size: 21px; line-height: 1.5; padding-top: 6px }\n  .pagination { position: absolute; right: var(--gutter); top: 0; gap: 10px; margin: 0 }\n  .pagination button { width: 44px; height: 44px }\n  .counter { font-size: 12px; word-spacing: 0 }\n  .caption { margin: 12px 0 16px; line-height: 1.8; min-height: 5.4em }\n  nav { display: grid; grid-template-columns: 1fr 1fr; column-gap: 16px; border: none }\n  nav button { min-height: 50px; padding: 0; font-size: 14px; gap: 10px }\n  nav span { font-size: 12px }\n}\n@container (max-width: 360px) {\n  .story { --gutter: 16px }\n  .counter { display: none }\n  article h1 { margin-right: 104px }\n  .files { gap: 10px }\n}\n\n@container (max-width: 490px) {\n  .brand span { display: none }\n  .brand { min-width: 36px }\n  #colors button { width: 31px }\n}\n\n.editing .viewport, .editing .annotations { inset: 26px 0 72px }\n.editing .viewport { touch-action: none; cursor: grab }\n.editing .viewport:active { cursor: grabbing }\n.editing .picking .viewport { cursor: crosshair }\n.model-tools, .camera-tools, .drop-zone { position: absolute; z-index: 2 }\n.model-tools {\n  top: 18px; left: 22px; right: 22px; display: flex; align-items: center; gap: 14px;\n  pointer-events: none; font-size: 13px; color: #d0e1f1;\n}\n.model-tools span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; text-shadow: 0 1px 3px #091425 }\n#open-model, .camera-tools > div {\n  border: 1px solid #526980; border-radius: 10px; background: #101d31f7;\n  box-shadow: 0 6px 18px #060f2038; flex-shrink: 0; pointer-events: auto;\n}\n#open-model { padding-inline: 14px; min-height: 40px }\n.drop-zone {\n  inset: 12px; border: 2px dashed var(--gold); background: #101928ed; pointer-events: none;\n  color: var(--gold); display: grid; place-items: center; border-radius: 12px; padding: 20px;\n}\n.camera-tools {\n  bottom: 20px; left: 50%; transform: translateX(-50%);\n  width: max-content; max-width: 100%; display: grid; justify-items: center; gap: 10px;\n}\n.camera-tools p { font-size: 12px; color: #d8e6f5; text-shadow: 0 1px 4px #081522 }\n.camera-tools > div { display: flex; padding: 4px; align-items: center }\n.camera-tools button { min-width: 42px; min-height: 38px; border-radius: 7px }\n.camera-tools button:enabled:hover, #open-model:hover { background: #263952 }\n#capture, #copy-code { background: var(--gold); color: var(--ink); font-weight: 650; gap: 6px; padding: 0 14px; margin-left: 6px }\n#capture:enabled:hover, #copy-code:hover { background: #ffdfa8 }\n.picking .model-tools, .picking .camera-tools { display: none }\n.pick-note { z-index: 3 }\n.notice { z-index: 4; bottom: auto; top: 85px; max-width: min(90%, 500px); overflow-wrap: anywhere; pointer-events: none }\ndialog {\n  color: #f6f9ff; background: #142135; border: 1px solid #516882;\n  width: min(680px, 94vw); padding: clamp(16px, 3vw, 32px); border-radius: 14px;\n}\ndialog::backdrop { background: #040b18b8 }\ndialog h2 { font-size: 20px; margin: 0 }\ndialog p { font-size: 14px; color: #c5d6e8 }\ndialog textarea { font: 13px/1.6 ui-monospace, monospace; height: 38dvh; margin-block: 20px; white-space: pre; tab-size: 2 }\n.code-actions { display: flex; gap: 12px; align-items: center; justify-content: end; flex-wrap: wrap }\n.code-actions span { margin-right: auto; color: #82e5cd; font-size: 13px }\n#close-code { width: 44px }\n#copy-code { border-radius: 8px }\n@container (max-width: 840px) {\n  .editing .viewer { height: clamp(320px, 46svh, 465px) }\n  .editing .viewport, .editing .annotations { inset: 42px 0 54px }\n  .model-tools { top: 8px; left: 10px; right: 10px; gap: 10px; font-size: 12px }\n  #open-model { font-size: 12px; min-height: 36px; padding-inline: 10px; gap: 5px }\n  .camera-tools { bottom: 8px }\n  .camera-tools p { display: none }\n  .camera-tools button { min-width: 38px }\n  #capture { padding: 0 9px; font-size: 13px }\n  #code span { display: none }\n  #code { padding-inline: 9px }\n  .notice { top: 64px; font-size: 13px }\n}\n@container (max-width: 360px) {\n  .editing .brand { display: none }\n  .editing header { justify-content: flex-end; padding-inline: 8px }\n}\n\n[hidden] { display: none }\n";
 
 function layoutPins(annotations, points) {
     var _a;
@@ -3495,6 +3683,28 @@ function mount(options) {
     let points = [];
     let editing = false;
     let active = 0;
+    const orbit = createOrbit(viewport, rig, () => editing, () => {
+        const { position, quaternion } = rig.getWorldCoordinates();
+        for (const point of points)
+            Object.assign(point, { position, quaternion });
+        draw();
+    }, signal);
+    function frame(view) {
+        var _a;
+        const aim = targets[view.target].localToWorld(vector((_a = view.focus) !== null && _a !== void 0 ? _a : [0, 0, 0]));
+        orbit.set(vector(view.position), aim);
+    }
+    $('#home-view').onclick = () => frame(overview);
+    $('#recall').onclick = () => frame(editor.current());
+    $('#zoom-in').onclick = () => orbit.zoom(0.8);
+    $('#zoom-out').onclick = () => orbit.zoom(1.25);
+    $('#capture').onclick = () => {
+        const point = editor.current();
+        editor.capture({
+            position: rig.getWorldCoordinates().position.toArray(),
+            focus: targets[point.target].worldToLocal(orbit.focus.clone()).toArray(),
+        });
+    };
     function stylePin(pin, data) {
         const text = data.title.trim() || '名称未設定';
         pin.firstChild.textContent = text;
@@ -3540,6 +3750,7 @@ function mount(options) {
         return point;
     }
     function renderStory(data, edit, initial) {
+        const pose = editing && edit ? rig.getWorldCoordinates() : null;
         controls === null || controls === void 0 ? void 0 : controls.disable();
         if (rig.isMoving()) {
             const { position, quaternion } = rig.getWorldCoordinates();
@@ -3576,11 +3787,10 @@ function mount(options) {
         });
         controls.enable();
         controls.goToPOI(points[initial] ? initial : 0);
-        if (editing) {
-            const { position, quaternion } = rig.getWorldCoordinates();
-            for (const point of points)
-                Object.assign(point, { position, quaternion });
-        }
+        if (editing && pose)
+            orbit.set(pose.position, orbit.focus);
+        else if (editing)
+            frame(overview);
         setMotion();
         resize();
         $('.pagination').hidden = toggle.hidden = !data.length || editing;
@@ -3614,7 +3824,7 @@ function mount(options) {
     const raycaster = new Raycaster();
     const pointer = new Vector2();
     viewport.addEventListener('click', (event) => {
-        if (swiped)
+        if (swiped || (editing && orbit.dragged))
             return;
         const bounds = viewport.getBoundingClientRect();
         pointer.set((2 * (event.clientX - bounds.left)) / bounds.width - 1, 1 - (2 * (event.clientY - bounds.top)) / bounds.height);
@@ -3628,7 +3838,7 @@ function mount(options) {
                 object = object.parent;
             const target = Object.keys(targets).find((key) => targets[key] === object);
             const anchor = object.worldToLocal(hit.point.clone()).toArray();
-            const offset = vector(overview.position).sub(hit.point);
+            const offset = rig.getWorldCoordinates().position.sub(hit.point);
             offset.setLength(focusDistance !== null && focusDistance !== void 0 ? focusDistance : offset.length() * 0.3);
             editor.place({
                 target,
