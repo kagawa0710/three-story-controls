@@ -24,7 +24,6 @@ export interface SwipeAdaptorProps {
 }
 
 const defaultProps: SwipeAdaptorProps = {
-  domElement: document.body,
   thresholdX: 60,
   thresholdY: 60,
 }
@@ -45,7 +44,7 @@ const defaultProps: SwipeAdaptorProps = {
  * ```
  */
 export class SwipeAdaptor extends BaseAdaptor {
-  private domElement: HTMLElement
+  private domElement = document.body
   private thresholdX: number
   private thresholdY: number
   private startX: number

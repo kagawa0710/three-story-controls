@@ -24,8 +24,6 @@ export interface ThreeDOFControlsProps {
  *
  * See {@link three-story-controls#ThreeDOFControlsProps} for all properties that can be passed to the constructor.
  *
- * {@link https://nytimes.github.io/three-story-controls/examples/demos/story-points/ | DEMO w/ story points }
- *
  * {@link https://nytimes.github.io/three-story-controls/examples/demos/scroll-controls/ | DEMO w/ scroll controls}
  *
  * @example

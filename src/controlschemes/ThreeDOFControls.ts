@@ -22,7 +22,6 @@ export interface ThreeDOFControlsProps {
 }
 
 const defaultProps: ThreeDOFControlsProps = {
-  domElement: document.body,
   panFactor: Math.PI / 20,
   tiltFactor: Math.PI / 20,
   truckFactor: 1,
@@ -36,8 +35,6 @@ const defaultProps: ThreeDOFControlsProps = {
  * Note: CSS property `touch-action: none` will probably be needed on listener element
  *
  * See {@link three-story-controls#ThreeDOFControlsProps} for all properties that can be passed to the constructor.
- *
- * {@link https://nytimes.github.io/three-story-controls/examples/demos/story-points/ | DEMO w/ story points }
  *
  * {@link https://nytimes.github.io/three-story-controls/examples/demos/scroll-controls/ | DEMO w/ scroll controls}
  *
@@ -69,7 +66,7 @@ export class ThreeDOFControls implements BaseControls {
     this.cameraRig = cameraRig
     Object.assign(this, defaultProps, props)
     this.pointerAdaptor = new PointerAdaptor({
-      domElement: props.domElement || defaultProps.domElement,
+      domElement: props.domElement || document.body,
       dampingFactor: props.dampingFactor || defaultProps.dampingFactor,
     })
     this.onPointerMove = this.onPointerMove.bind(this)

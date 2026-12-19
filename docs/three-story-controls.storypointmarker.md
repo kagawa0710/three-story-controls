@@ -35,6 +35,25 @@ Description
 </th></tr></thead>
 <tbody><tr><td>
 
+[caption?](./three-story-controls.storypointmarker.caption.md)
+
+
+</td><td>
+
+
+</td><td>
+
+string
+
+
+</td><td>
+
+_(Optional)_ Plain text displayed in the controls' captionElement.
+
+
+</td></tr>
+<tr><td>
+
 [duration?](./three-story-controls.storypointmarker.duration.md)
 
 
@@ -68,6 +87,25 @@ string
 </td><td>
 
 _(Optional)_ Transition easing, defaults to power1
+
+
+</td></tr>
+<tr><td>
+
+[element?](./three-story-controls.storypointmarker.element.md)
+
+
+</td><td>
+
+
+</td><td>
+
+HTMLElement
+
+
+</td><td>
+
+_(Optional)_ A button that selects this point and receives aria-current="step" when selected.
 
 
 </td></tr>

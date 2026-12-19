@@ -1,5 +1,26 @@
 import { BaseControls } from './BaseControls';
 import { CameraRig } from '../CameraRig';
+/** Easing function that maps a 0-1 input to a 0-1 output */
+export type EasingFunction = (t: number) => number;
+/** Built-in easing functions */
+export declare const Easings: {
+    readonly linear: (t: number) => number;
+    readonly easeInQuad: (t: number) => number;
+    readonly easeOutQuad: (t: number) => number;
+    readonly easeInOutQuad: (t: number) => number;
+    readonly easeInCubic: (t: number) => number;
+    readonly easeOutCubic: (t: number) => number;
+    readonly easeInOutCubic: (t: number) => number;
+};
+/** A segment of a piecewise easing curve */
+export interface EasingSegment {
+    /** Scroll percentage where this segment starts (0-1) */
+    start: number;
+    /** Scroll percentage where this segment ends (0-1) */
+    end: number;
+    /** Easing function for this segment */
+    ease: EasingFunction;
+}
 /**
  * ScrollActions provide a way to add custom callback hooks for specific parts of the scroll area
  */
@@ -39,6 +60,10 @@ export interface ScrollControlsProps {
     cameraEnd?: string;
     /** Array of ScrollActions for custom scroll hooks  */
     scrollActions: ScrollAction[];
+    /** Optional easing function applied to the camera animation progress. Defaults to linear. */
+    ease?: EasingFunction;
+    /** Optional piecewise easing segments for fine-grained control over different scroll regions */
+    easeSegments?: EasingSegment[];
 }
 /**
  * Control scheme to scrub through the CameraRig's `AnimationClip` based on the scroll of a DOM Element
@@ -97,6 +122,8 @@ export declare class ScrollControls implements BaseControls {
     private cameraBufferedEndPx;
     private scrollActions;
     private buffer;
+    private ease;
+    private easeSegments;
     constructor(cameraRig: CameraRig, props: ScrollControlsProps);
     isEnabled(): boolean;
     enable(): void;

@@ -1,109 +1,157 @@
 .tb-ch {
-  width: 350px;
-  height: 100%;
+  --helper-line: #425571;
+  --helper-accent: #ffcd82;
   position: fixed;
-  top: 0;
-  left: 0;
+  inset: 0 auto 0 0;
   z-index: 99999;
-  background-color: rgba(255, 255, 255, 0.8);
+  width: min(360px, calc(100vw - 72px));
+  display: flex;
+  flex-direction: column;
+  background: #142135;
+  color: #f0f5ff;
+  color-scheme: dark;
+  font: 14px/1.5 system-ui, sans-serif;
+  border-right: 1px solid var(--helper-line);
   box-sizing: border-box;
-  overflow-x: visible;
-  transition: all 0.2s ease-in-out;
-  &.collapsed {
-    left: -350px;
-  }
 
+  &.collapsed {
+    transform: translateX(-100%);
+  }
+  &.collapsed :not(.btn-round) {
+    visibility: hidden;
+  }
   * {
     box-sizing: border-box;
   }
-
-  button {
-    text-transform: capitalize;
-    cursor: pointer;
+  button, input, select {
+    padding: 8px;
+    font: inherit;
+    color: inherit;
+    background: #101928;
+    border-radius: 7px;
+    border: 1px solid var(--helper-line);
+    accent-color: var(--helper-accent);
   }
-
+  button {
+    cursor: pointer;
+    min-height: 38px;
+  }
+  button:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+  button:enabled:hover {
+    border-color: var(--helper-accent);
+  }
+  :focus-visible {
+    outline: 2px solid var(--helper-accent);
+    outline-offset: 1px;
+  }
   .btn-round {
-    font-size: 1.8rem;
+    width: 44px;
+    height: 44px;
+    font-size: 24px;
     line-height: 1;
-    width: 2.5rem;
-    height: 2.5rem;
     position: absolute;
-    right: -3rem;
-    bottom: 0.5rem;
+    right: -56px;
+    bottom: 16px;
     &.collapse {
-      bottom: 3.5rem;
+      bottom: 68px;
     }
   }
-
+  .add, .play {
+    color: #101928;
+    background: var(--helper-accent);
+    border-color: transparent;
+    font-weight: 650;
+    &:enabled:hover {
+      background: #ffdfb0;
+    }
+  }
   .controls {
-    position: absolute;
-    bottom: 0;
-    height: 225px;
-    border-top: 1px solid black;
-    padding: 0.5rem;
-    width: 100%;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
+    border-top: 1px solid var(--helper-line);
+    padding: 16px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
   }
-
-  .btn-text {
-    padding: 0.5rem;
-    text-align: center;
-    width: 100%;
-  }
-
   input[type='range'] {
     width: 100%;
+    grid-column: 1 / -1;
+    padding: 0;
+    margin: 4px 0;
   }
-
+  .play {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+  .controls {
+    max-height: 55%;
+    overflow: auto;
+  }
+  .slider-row, .control-group, .param-row, details {
+    grid-column: 1 / -1;
+  }
+  .slider-row, .control-group, .param-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    input[type='range'] { flex: 1; min-width: 0 }
+    input[type='number'] { width: 76px }
+  }
+  details > * { margin-block: 4px }
+  summary { cursor: pointer }
+  .import, .export-images {
+    grid-row: 3;
+  }
   .pois {
-    height: calc(100vh - 225px - 1rem);
-    overflow: scroll;
-    padding: 1rem 1rem 0;
+    flex: 1;
+    overflow: auto;
+    padding: 20px;
+    scrollbar-color: var(--helper-line) #142135;
   }
-
   .poi {
-    margin-bottom: 1rem;
+    margin-top: 16px;
     h2 {
-      font-size: 1rem;
+      font: 600 14px/1.5 system-ui, sans-serif;
+      color: var(--helper-accent);
+      margin: 0 0 10px;
     }
     .wrapper {
       display: flex;
-      flex-direction: row;
+      gap: 10px;
     }
     img {
-      display: block;
-      max-width: 100%;
+      width: 100%;
       min-width: 0;
-      margin-right: 0.5rem;
+      object-fit: contain;
+      border-radius: 7px;
+      background: #101928;
     }
     .poi-controls {
-      display: flex;
-      flex-direction: column;
-      button {
-        padding: 0.5rem;
-        width: 2rem;
-        height: 2rem;
-        margin-bottom: 0.25rem;
-      }
+      display: grid;
+      gap: 4px;
+      button { width: 38px }
     }
     .poi-params {
-      display: flex;
-      flex-direction: row;
-      flex-wrap: wrap;
-      width: calc(100% - 2.5rem);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      gap: 6px;
+      margin-top: 10px;
     }
-    label,
-    input,
-    select {
-      width: 50%;
-      font-size: 0.7rem;
-      font-family: monospace;
-      margin: 0.25rem 0;
+    input, select {
+      width: 100%;
+      min-width: 0;
     }
-    input {
-      text-align: center;
-    }
+  }
+  .helper-heading {
+    font-weight: 650;
+    font-size: 20px;
+    padding: 20px 20px 0;
+  }
+  .helper-empty {
+    color: #bacbdc;
+    margin: 0;
   }
 }

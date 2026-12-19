@@ -40,7 +40,7 @@
 * [FreeMovement controls](https://kagawa0710.github.io/three-story-controls/examples/demos/freemove): First-person controls to move freely around the scene.
 * [3D Tiles Streaming](https://kagawa0710.github.io/three-story-controls/examples/demos/3d-tiles): Stream a remote 3D Tiles tileset with NASA-AMMOS 3DTilesRendererJS and navigate it with FreeMovement controls.
 * [Scroll + 3DOF controls](https://kagawa0710.github.io/three-story-controls/examples/demos/scroll-controls): Scroll through the page to scrub through a camera animation. Slightly rotate the camera with mouse movements.
-* [StoryPoint + 3DOF controls](https://kagawa0710.github.io/three-story-controls/examples/demos/story-points): Transition between specific points in the scene. Slightly rotate the camera with mouse movements.
+* [Story Points](https://kagawa0710.github.io/three-story-controls/examples/demos/story-points) — Select a view and caption from a model, a chapter button or an annotation.
 * [PathPoint controls](https://kagawa0710.github.io/three-story-controls/examples/demos/path-points): Transition between specific frames of a camera animation.
 * [Camera Helper](https://kagawa0710.github.io/three-story-controls/examples/demos/camera-helper): Helper tool to create camera animations and/or points of interest that can be exported and used by the control schemes.
 
@@ -51,6 +51,45 @@
 <br>
 
 ## Usage
+
+### Add the annotation editor to your model
+
+```sh
+npm install @kagawa0710/three-story-controls@2.1.0 three gsap
+```
+
+```html
+<div id="story" style="height: 80vh"></div>
+```
+
+```js
+import { Scene, PerspectiveCamera, WebGLRenderer, Mesh, BoxGeometry, MeshNormalMaterial } from 'three'
+import { CameraRig, AnnotationEditor } from '@kagawa0710/three-story-controls'
+
+const scene = new Scene()
+const model = new Mesh(new BoxGeometry(), new MeshNormalMaterial())
+scene.add(model)
+const targets = { model }
+const editor = new AnnotationEditor({
+  container: document.getElementById('story'),
+  rig: new CameraRig(new PerspectiveCamera(40, 1, 0.01, 100), scene),
+  renderer: new WebGLRenderer({ antialias: true, alpha: true }),
+  targets,
+  overview: { target: 'model', position: [2, 1, 3], title: '全体', caption: 'モデルを選択' },
+  storageKey: 'example.cube.v1',
+  startEditing: true,
+})
+```
+
+In the Japanese UI, click **追加** and pick a spot on the cube. Enter a title and caption, select **プレビュー** to check the view, then **保存して表示** to save it in this browser. Styles are bundled.
+
+- Replace the cube with your mesh or group. Set the overview camera position in world space. The anchor and focus use target-local coordinates. Set `focusDistance` to control the camera distance for new labels.
+- Choose a unique `storageKey` per model or omit it for in-memory edits. Use `onSave(points)` and `serializeAnnotations(points)` to export the saved points as JSON.
+- For a public viewer, omit `storageKey` and `startEditing`. Set `readOnly: true` and `points: parseAnnotations(json, targets)` using the same target keys as the editor. Import both JSON helpers from the package. Limits are 20 labels, 24 characters per title and 240 per caption.
+- The editor manages the camera and canvas. Call `editor.update()` after animating the model and `editor.dispose()` when unmounting. Your app owns the Three.js resources.
+
+### Free movement
+
 Here is an example of the `FreeMovementControls` scheme, where camera translation is controlled by arrow keys or the mouse wheel, and rotation by clicking and dragging the mouse.
 
 ```javascript
@@ -76,6 +115,53 @@ function render(t) {
 render()
 ```
 
+### Edit lighthouse annotations
+
+Run `npm run dev` and open `/examples/demos/story-points/?edit=1` on the local server. Select an existing label or press **追加** and pick a point on the model. Edit the name, caption, accent color, label direction, visibility and chapter order. Use **プレビュー** to preview the camera view and **保存して表示** to save in this browser for the current origin.
+
+Use **書き出し** and **JSON 読込** to transfer lighthouse settings. Camera Helper uses a separate JSON format for camera paths.
+
+### Link text to a 3D model
+
+For a scene containing `lamp` and `house`, give each object a chapter button and a caption. Place the `#lamp-pin` button inside a positioned overlay matching the canvas bounds. Style the pin with `position: absolute; transform: translate(-50%, -50%)`.
+
+```js
+import { Vector3 } from 'three'
+import { CameraRig, StoryPointsControls } from '@kagawa0710/three-story-controls'
+
+const rig = new CameraRig(camera, scene)
+const controls = new StoryPointsControls(rig, [
+  {
+    target: lamp,
+    position: new Vector3(1, 6, 4),
+    element: document.querySelector('#lamp-button'),
+    annotation: document.querySelector('#lamp-pin'),
+    anchor: new Vector3(0, 0.4, 0),
+    caption: 'A maintenance walkway circles the lantern.',
+  },
+  {
+    target: house,
+    position: new Vector3(5, 4, 4),
+    element: document.querySelector('#house-button'),
+    caption: 'A stone path connects the house and the tower.',
+  },
+], { captionElement: document.querySelector('#caption') })
+
+controls.enable()
+controls.goToPOI(0)
+renderer.setAnimationLoop(() => {
+  controls.update()
+  renderer.render(scene, camera)
+})
+```
+
+- `position` is the camera's world position. The camera aims at the target’s origin by default. Set `focus` in local coordinates to aim at a detail. Pass a `quaternion` to override that orientation.
+- `anchor` is local to the target and defaults to its origin. Each `update()` hides offscreen pins and pins on invisible objects. It does not test occlusion by other meshes.
+- Pass a Three.js Raycaster hit to `controls.goToObject(hit.object, hit.point)` to select the nearest registered object up the parent chain, starting with the hit itself. Passing the world hit point selects the closest anchor when several points share that object.
+- Listen for `change` to receive the selected `index` and `point`. Style selected buttons with `[aria-current="step"]`. Use `aria-live="polite"` on the caption container. Call `controls.disable()` on teardown.
+
+See the [lighthouse example](examples/demos/story-points/script.js) for picking and swipe navigation.
+
 <br>
 
 ---
@@ -84,7 +170,7 @@ render()
 
 ## Installation
 
-The library depends on [three.js](https://threejs.org/) `0.160` or later and
+The library depends on [three.js](https://threejs.org/) `0.155` or later and
 [gsap](https://greensock.com/gsap/) `3.6` or later, which need to be installed
 separately.
 
@@ -184,7 +270,7 @@ The library comes with 5 pre-built control schemes:
 | ---- | ----------- |
 | [FreeMovementControls](docs/three-story-controls.freemovementcontrols.md) |  Click-and-drag to rotate the camera up/down/left/right; and WASD, Arrow keys, mouse wheel/trackpad to move forwards/backwards and side-to-side |
 | [ScrollControls](docs/three-story-controls.scrollcontrols.md) |  Scrub the camera along a path specified by an `AnimationClip` by scrolling through a DOM element |
-| [StoryPointControls](docs/three-story-controls.storypointscontrols.md) | Transition the camera between specified points |
+| [StoryPointsControls](docs/three-story-controls.storypointscontrols.md) | Transition the camera between specified points |
 | [PathPointControls](docs/three-story-controls.pathpointscontrols.md) | Transition the camera to specific frames of a path specified by an `AnimationClip` |
 | [ThreeDOFControls](docs/three-story-controls.threedofcontrols.md) | Rotate the camera slightly while staying in place - intended to be used alongside the other control schemes. |      
 

@@ -4,7 +4,7 @@
 
 ## StoryPointsControlsProps.cycle property
 
-Whether to cycle to the first/last POI after reaching the end/start. When false, controls with emit 'ExitStoryPoints' events. Defaults to false.
+Wrap at either end instead of emitting ExitPOIs. Defaults to false.
 
 **Signature:**
 

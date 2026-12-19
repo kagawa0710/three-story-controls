@@ -41,7 +41,6 @@ export interface PointerAdaptorProps {
 }
 
 const defaultProps: PointerAdaptorProps = {
-  domElement: document.body,
   dampingFactor: 0.5,
   shouldNormalize: true,
   normalizeAroundZero: true,

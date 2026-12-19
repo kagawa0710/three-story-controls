@@ -1,0 +1,91 @@
+<div class="story" lang="ja">
+  <header>
+    <a class="brand">
+      <svg viewBox="0 0 32 32"><path d="m16 2 12 7v14l-12 7-12-7V9L16 2Zm0 28V16L4 9m12 7 12-7M10 5.5l12 7V19"/></svg>
+      <span lang="en">Three Story Controls</span>
+    </a>
+    <a target="_blank" rel="noopener" class="source" aria-label="ソースコード">
+      <svg viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></svg>
+    </a>
+    <button id="edit" disabled>
+      <svg viewBox="0 0 24 24"><path d="M3 6h4m5 0h9M3 18h9m5 0h4"/><circle cx="9.5" cy="6" r="2.5"/><circle cx="14.5" cy="18" r="2.5"/></svg>
+      <span>アノテーション設定</span>
+    </button>
+    <button id="preview" hidden>
+      <svg viewBox="0 0 24 24"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+      プレビュー
+    </button>
+    <button id="save" hidden>保存して表示</button>
+  </header>
+  <main>
+    <section class="viewer" aria-label="3Dモデル">
+      <div class="viewport"></div>
+      <div class="annotations"></div>
+      <div class="pick-note" hidden>
+        <span role="status">モデル上で位置を選んでください</span>
+        <button id="cancel-pick">やめる</button>
+      </div>
+      <button class="toggle" aria-pressed="true">
+        <svg viewBox="0 0 24 24"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+        ラベル
+      </button>
+    </section>
+    <article>
+      <p id="preview-status" hidden>プレビュー中・未保存</p>
+      <h1></h1>
+      <p class="caption" aria-live="polite" aria-atomic="true"></p>
+      <nav aria-label="見どころ"></nav>
+      <div class="pagination">
+        <button class="previous" aria-label="前の視点">
+          <svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
+        </button>
+        <span class="counter"></span>
+        <button class="next" aria-label="次の視点">
+          <svg viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+        </button>
+      </div>
+    </article>
+    <aside hidden>
+      <div class="editor-heading">
+        <h1>アノテーション</h1>
+        <button id="add"><svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg>追加</button>
+      </div>
+      <div class="selection tools">
+        <select id="selection" aria-label="編集するラベル"></select>
+        <button id="up" aria-label="上へ移動" title="上へ移動"><svg viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></button>
+        <button id="down" aria-label="下へ移動" title="下へ移動"><svg viewBox="0 0 24 24"><path d="M12 4v16m-7-7 7 7 7-7"/></svg></button>
+        <button id="delete" aria-label="削除" title="削除"><svg viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3m-10 0 1 15h12l1-15M10 10v7m4-7v7"/></svg></button>
+      </div>
+      <p id="empty" hidden>「追加」を押して、モデル上に最初のラベルを置きましょう。</p>
+      <form>
+        <label>ラベル名<input id="title" maxlength="24" required autocomplete="off"></label>
+        <label>説明文<textarea id="caption" rows="4" maxlength="240"></textarea></label>
+        <div class="setting">
+          <span id="color-label">アクセント</span>
+          <div id="colors" role="group" aria-labelledby="color-label"></div>
+        </div>
+        <div class="setting">
+          <span id="direction">ラベルの向き</span>
+          <div class="sides" role="group" aria-labelledby="direction">
+            <button type="button" value="left">左</button>
+            <button type="button" value="right">右</button>
+          </div>
+        </div>
+        <label class="setting">モデル上に表示<input id="visible" type="checkbox" role="switch"></label>
+        <button type="button" id="move">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v5m0 10v5M2 12h5m10 0h5"/><circle cx="12" cy="12" r="1"/></svg>
+          モデル上で位置を変更
+        </button>
+      </form>
+      <div class="files">
+        <input type="file" accept=".json,application/json" id="file" hidden>
+        <button id="import">JSON 読込</button>
+        <button id="export">書き出し</button>
+        <button id="reset">初期設定に戻す</button>
+      </div>
+      <p class="storage-note">保存先はこのブラウザです。</p>
+      <button id="cancel">編集を終了</button>
+    </aside>
+    <p class="notice" role="status" hidden></p>
+  </main>
+</div>

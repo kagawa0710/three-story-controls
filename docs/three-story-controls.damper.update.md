@@ -4,13 +4,50 @@
 
 ## Damper.update() method
 
-Update the damper, should generally be called on every frame
+Update the damper, should generally be called on every frame. When `useDeltaTime` is enabled, pass the current timestamp (from requestAnimationFrame or performance.now()).
 
 **Signature:**
 
 ```typescript
-update(): void;
+update(time?: number): void;
 ```
+
+## Parameters
+
+<table><thead><tr><th>
+
+Parameter
+
+
+</th><th>
+
+Type
+
+
+</th><th>
+
+Description
+
+
+</th></tr></thead>
+<tbody><tr><td>
+
+time
+
+
+</td><td>
+
+number
+
+
+</td><td>
+
+_(Optional)_ Current timestamp in milliseconds (required when useDeltaTime is true)
+
+
+</td></tr>
+</tbody></table>
+
 **Returns:**
 
 void

@@ -4,7 +4,7 @@
 
 ## DamperProps.dampingFactor property
 
-Multiplier used on each update to approach the target value, should be between 0 and 1, where 1 is no damping
+Damping speed. When `useDeltaTime` is true, this is a rate constant in 1/seconds (higher = faster convergence). When `useDeltaTime` is false, this is a per-frame multiplier between 0 and 1.
 
 **Signature:**
 

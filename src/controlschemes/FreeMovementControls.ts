@@ -28,7 +28,6 @@ export interface FreeMovementControlsProps {
 }
 
 const defaultProps: FreeMovementControlsProps = {
-  domElement: document.body,
   pointerDampFactor: 0.3,
   pointerScaleFactor: 4,
   keyboardDampFactor: 0.5,
@@ -97,11 +96,11 @@ export class FreeMovementControls implements BaseControls {
     this.wheelAdaptor = new WheelAdaptor({
       type: 'continuous',
       dampingFactor: props.wheelDampFactor || defaultProps.wheelDampFactor,
-      domElement: props.domElement || defaultProps.domElement,
+      domElement: props.domElement || document.body,
     })
 
     this.pointerAdaptor = new PointerAdaptor({
-      domElement: props.domElement || defaultProps.domElement,
+      domElement: props.domElement || document.body,
       dampingFactor: props.pointerDampFactor || defaultProps.pointerDampFactor,
     })
 

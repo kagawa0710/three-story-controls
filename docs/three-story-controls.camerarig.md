@@ -117,6 +117,25 @@ Camera
 </td></tr>
 <tr><td>
 
+[hasAnimation](./three-story-controls.camerarig.hasanimation.md)
+
+
+</td><td>
+
+`readonly`
+
+
+</td><td>
+
+boolean
+
+
+</td><td>
+
+
+</td></tr>
+<tr><td>
+
 [scene](./three-story-controls.camerarig.scene.md)
 
 
@@ -215,7 +234,7 @@ Main method for controlling the camera
 </td></tr>
 <tr><td>
 
-[flyTo(position, quaternion, duration, ease, useSlerp)](./three-story-controls.camerarig.flyto.md)
+[flyTo(position, quaternion, duration, ease, useSlerp, interrupt)](./three-story-controls.camerarig.flyto.md)
 
 
 </td><td>

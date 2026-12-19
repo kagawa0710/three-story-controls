@@ -4,6 +4,8 @@
 
 ## StoryPointsControls.getCurrentIndex() method
 
+Last reached point. During a flight, use the change event for the selected destination.
+
 **Signature:**
 
 ```typescript

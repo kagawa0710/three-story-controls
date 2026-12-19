@@ -1,12 +1,15 @@
 {
   "compilerOptions": {
     "target": "es6",
-    "moduleResolution": "node",
-    "skipLibCheck": true,
+    "moduleResolution": "bundler",
+    "strict": false,
+    "rootDir": "./src",
     "lib": [
       "esnext",
       "dom"
-    ]
+    ],
+    "module": "esnext",
+    "skipLibCheck": true
   },
   "include": [
     "./src/**/*"

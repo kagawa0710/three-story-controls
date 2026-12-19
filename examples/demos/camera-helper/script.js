@@ -15,14 +15,15 @@ const canvasParent = document.querySelector('.canvas-parent')
 
 const scene = new Scene()
 const camera = new PerspectiveCamera(45, canvasParent.clientWidth / canvasParent.clientHeight, 0.1, 10000)
-const renderer = new WebGLRenderer()
+const renderer = new WebGLRenderer({ antialias: true })
+renderer.setClearColor(0x101928)
 renderer.setSize(canvasParent.clientWidth, canvasParent.clientHeight)
 canvasParent.appendChild(renderer.domElement)
 
-const light = new HemisphereLight(0xffffbb, 0x080820, 1)
+const light = new HemisphereLight(0xfff4e3, 0x617b9d, 1.9)
 scene.add(light)
 
-const grid = new GridHelper(100, 50)
+const grid = new GridHelper(100, 50, 0x7897af, 0x354865)
 grid.position.set(0, -5, 0)
 scene.add(grid)
 
@@ -37,11 +38,11 @@ const cameraHelper = new CameraHelper(rig, controls, renderer.domElement)
 const cones = [
   {
     meshPosition: new Vector3(0, 0, -30),
-    color: 0xff0000,
+    color: 0xf27c68,
   },
   {
     meshPosition: new Vector3(20, 0, -45),
-    color: 0xffff00,
+    color: 0xffcd82,
   },
   {
     meshPosition: new Vector3(45, 0, 0),
@@ -74,5 +75,11 @@ function render(t) {
   cameraHelper.update(t)
   window.requestAnimationFrame(render)
 }
+
+window.addEventListener('resize', () => {
+  camera.aspect = canvasParent.clientWidth / canvasParent.clientHeight
+  camera.updateProjectionMatrix()
+  renderer.setSize(canvasParent.clientWidth, canvasParent.clientHeight)
+})
 
 render()

@@ -5,24 +5,32 @@ export interface DamperValues {
 export interface DamperProps {
     /**  Values to be dampened */
     values: DamperValues;
-    /** Multiplier used on each update to approach the target value, should be between 0 and 1, where 1 is no damping */
+    /** Damping speed. When `useDeltaTime` is true, this is a rate constant in 1/seconds (higher = faster convergence). When `useDeltaTime` is false, this is a per-frame multiplier between 0 and 1. */
     dampingFactor: number;
     /** Amount of permitted error before a value is considered to have 'reached' its target. Defaults to 0.001 */
     epsilon?: number;
+    /** Enable frame-rate independent damping using delta time. Defaults to false for backwards compatibility. */
+    useDeltaTime?: boolean;
 }
 /**
- * Damper uses simple linear damping for a given collection of values.
+ * Damper uses damping for a given collection of values.
  * On every call to update, the damper will approach a given set of target values.
+ *
+ * When `useDeltaTime` is enabled, the damper uses exponential decay with delta-time
+ * compensation for frame-rate independent behaviour:
+ * `value += delta * (1 - exp(-speed * dt))`
+ *
  * @example
  * ```js
  * const damper = new Damper({
  *  values: {x: 0, y: 0},
- *  dampingFactor: 0.4
+ *  dampingFactor: 8,
+ *  useDeltaTime: true,
  * })
  *
  * damper.setTarget({ x: 1, y: 100 })
  * damper.update() // would generally be called in an animation loop
- * const values = damper.getCurrentValues() // values.x = 0.4; values.y = 40
+ * const values = damper.getCurrentValues()
  * ```
  */
 export declare class Damper {
@@ -32,11 +40,15 @@ export declare class Damper {
     private targetValues;
     private deltaValues;
     private hasReached;
+    private useDeltaTime;
+    private lastTime;
     constructor(props: DamperProps);
     /**
-     * Update the damper, should generally be called on every frame
+     * Update the damper, should generally be called on every frame.
+     * When `useDeltaTime` is enabled, pass the current timestamp (from requestAnimationFrame or performance.now()).
+     * @param time - Current timestamp in milliseconds (required when useDeltaTime is true)
      */
-    update(): void;
+    update(time?: number): void;
     /**
      * Set the target values the damper needs to approach
      * @param target DamperValues the damper needs to approach

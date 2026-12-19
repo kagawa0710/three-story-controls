@@ -113,6 +113,44 @@ _(Optional)_ Value between 0 and 1. Defaults to 1
 </td></tr>
 <tr><td>
 
+[ease?](./three-story-controls.scrollcontrolsprops.ease.md)
+
+
+</td><td>
+
+
+</td><td>
+
+[EasingFunction](./three-story-controls.easingfunction.md)
+
+
+</td><td>
+
+_(Optional)_ Optional easing function applied to the camera animation progress. Defaults to linear.
+
+
+</td></tr>
+<tr><td>
+
+[easeSegments?](./three-story-controls.scrollcontrolsprops.easesegments.md)
+
+
+</td><td>
+
+
+</td><td>
+
+[EasingSegment](./three-story-controls.easingsegment.md)<!-- -->\[\]
+
+
+</td><td>
+
+_(Optional)_ Optional piecewise easing segments for fine-grained control over different scroll regions
+
+
+</td></tr>
+<tr><td>
+
 [endOffset?](./three-story-controls.scrollcontrolsprops.endoffset.md)
 
 

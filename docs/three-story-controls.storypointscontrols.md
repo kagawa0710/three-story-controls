@@ -9,9 +9,11 @@ Control scheme to transition the camera between given points in world space.
 **Signature:**
 
 ```typescript
-export declare class StoryPointsControls extends EventDispatcher<POIsControlsEventMap> implements BaseControls 
+export declare class StoryPointsControls extends EventDispatcher<POIsControlsEventMap & {
+    change: StoryPointChangeEvent;
+}> implements BaseControls 
 ```
-**Extends:** EventDispatcher&lt;POIsControlsEventMap&gt;
+**Extends:** EventDispatcher&lt;POIsControlsEventMap &amp; { change: [StoryPointChangeEvent](./three-story-controls.storypointchangeevent.md)<!-- -->; }&gt;
 
 **Implements:** [BaseControls](./three-story-controls.basecontrols.md)
 
@@ -19,30 +21,21 @@ export declare class StoryPointsControls extends EventDispatcher<POIsControlsEve
 
 See [StoryPointsControlsProps](./three-story-controls.storypointscontrolsprops.md) for all properties that can be passed to the constructor.
 
-See [StoryPointMarker](./three-story-controls.storypointmarker.md) for POI properties.
+Use [StoryPointMarker](./three-story-controls.storypointmarker.md) for a fixed view or [ModelStoryPoint](./three-story-controls.modelstorypoint.md) to look at a scene object.
 
-[DEMO](https://nytimes.github.io/three-story-controls/examples/demos/story-points/)
+[DEMO](https://kagawa0710.github.io/three-story-controls/examples/demos/story-points/)
 
 ## Example
 
 
 ```js
 
-const pois = [
- { position: new Vector3(...), quaternion: new Quaternion(...) },
- { position: new Vector3(...), quaternion: new Quaternion(...) },
-]
-const scene = new Scene()
-const camera = new PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000)
-const cameraRig = new CameraRig(camera, scene)
-const controls = new StoryPointsControls(cameraRig, pois)
-
+const controls = new StoryPointsControls(rig, [
+  { position: new Vector3(0, 2, 8), target: model, caption: 'Overview', element: overviewButton },
+  { position: new Vector3(1, 4, 3), target: lamp, caption: 'Lantern', element: lampButton },
+], { captionElement: description })
 controls.enable()
 controls.goToPOI(0)
-
-// Assuming DOM elements with classes 'nextBtn' and 'prevBtn' have been created
-document.querySelector('.nextBtn').on('click', () => controls.nextPOI() )
-document.querySelector('.prevBtn').on('click', () => controls.prevPOI() )
 ```
 
 ## Constructors
@@ -175,6 +168,22 @@ Description
 
 </td><td>
 
+Last reached point. During a flight, use the change event for the selected destination.
+
+
+</td></tr>
+<tr><td>
+
+[goToObject(object, hit)](./three-story-controls.storypointscontrols.gotoobject.md)
+
+
+</td><td>
+
+
+</td><td>
+
+Select the nearest registered ancestor. A world-space hit selects the closest anchor on that object.
+
 
 </td></tr>
 <tr><td>
@@ -234,6 +243,8 @@ Description
 
 
 </td><td>
+
+Project annotations into a positioned overlay with the same bounds as the canvas.
 
 
 </td></tr>

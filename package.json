@@ -1,6 +1,6 @@
 {
   "name": "@kagawa0710/three-story-controls",
-  "version": "2.0.2",
+  "version": "2.1.0",
   "description": "A three.js camera toolkit for creating interactive 3d stories (fork of @nytimes/three-story-controls with updated dependencies)",
   "main": "./dist/three-story-controls.js",
   "module": "./dist/three-story-controls.esm.js",
@@ -17,12 +17,15 @@
     "example": "examples"
   },
   "files": [
-    "dist"
+    "dist/three-story-controls*.js",
+    "dist/three-story-controls*.mjs",
+    "dist/three-story-controls*.map",
+    "dist/three-story-controls.d.ts"
   ],
   "exports": {
     ".": {
       "types": "./dist/three-story-controls.d.ts",
-      "import": "./dist/three-story-controls.esm.js",
+      "import": "./dist/three-story-controls.mjs",
       "require": "./dist/three-story-controls.js",
       "default": "./dist/three-story-controls.js"
     },
@@ -42,13 +45,13 @@
     "api:generate": "api-documenter markdown --input-folder temp --output-folder docs/",
     "docs": "npm run build:types && npm run api:extract && npm run api:generate",
     "docs:production": "npm run build:types && npm run api:extract:production && npm run api:generate",
-    "build:production": "export NODE_ENV=production || set NODE_ENV=production && npm run build",
-    "prepublishOnly": "npm run prettier && npm run docs:production && npm run build:production",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "build:production": "NODE_ENV=production rollup -c",
+    "prepublishOnly": "npm test && npm run docs:production && npm run build:production",
+    "test": "npm run build && node --test test/*.test.cjs"
   },
   "peerDependencies": {
     "gsap": ">= 3.6",
-    "three": ">= 0.160"
+    "three": ">= 0.155.0"
   },
   "overrides": {
     "js-yaml": "^5.2.1",
@@ -61,18 +64,19 @@
     "@microsoft/api-documenter": "^7.30.7",
     "@microsoft/api-extractor": "^7.58.9",
     "@rollup/plugin-terser": "^1.0.0",
-    "@rollup/plugin-typescript": "^12.1.2",
+    "@rollup/plugin-typescript": "^12.3.0",
+    "@types/node": "^25.6.2",
     "@types/three": "^0.185.0",
     "concurrently": "^10.0.3",
     "gsap": "^3.15.0",
     "http-server": "^14.1.1",
     "postcss": "^8.5.16",
     "postcss-nested": "^7.0.2",
-    "prettier": "^3.7.4",
-    "rollup": "^4.46.2",
+    "prettier": "^3.8.3",
+    "rollup": "^4.60.3",
     "rollup-plugin-postcss": "^4.0.2",
     "three": "^0.185.1",
     "tslib": "^2.8.1",
-    "typescript": "^5.9.3"
+    "typescript": "^6.0.3"
   }
 }

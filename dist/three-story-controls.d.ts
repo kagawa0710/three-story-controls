@@ -2,9 +2,11 @@ import { AnimationClip } from 'three';
 import { Camera } from 'three';
 import { EulerOrder } from 'three';
 import { EventDispatcher } from 'three';
+import { Object3D } from 'three';
 import { Quaternion } from 'three';
 import { Scene } from 'three';
 import { Vector3 } from 'three';
+import type { WebGLRenderer } from 'three';
 
 /**
  * Mapping of rotation action to axis
@@ -13,6 +15,64 @@ export declare interface ActionAxes {
     [CameraAction.Pan]: Axis;
     [CameraAction.Tilt]: Axis;
     [CameraAction.Roll]: Axis;
+}
+
+/** Mounts a viewer and visual annotation editor in an isolated shadow root. */
+export declare class AnnotationEditor {
+    private instance;
+    constructor(options: AnnotationEditorOptions);
+    /** Return a copy of the saved annotations, excluding pending edits. */
+    getPoints(): AnnotationPoint[];
+    /** Refresh labels and the canvas after external transforms or animation. */
+    update(): void;
+    /** Release listeners and the panel without disposing caller-owned Three.js resources. */
+    dispose(): void;
+}
+
+export declare interface AnnotationEditorOptions {
+    /** A dedicated element with a nonzero height. */
+    container: HTMLElement;
+    /** Use a perspective camera. The editor controls its pose and projection while mounted. */
+    rig: CameraRig;
+    /** The editor mounts this renderer's canvas and sizes it to the viewport. */
+    renderer: WebGLRenderer;
+    /** Stable keys mapped to pickable meshes or groups in the rig's scene. */
+    targets: Record<string, Object3D>;
+    overview: AnnotationView;
+    /** Initial labels and reset defaults. */
+    points?: readonly AnnotationPoint[];
+    /** Optional heading for the overview, independent of its chapter title. */
+    title?: string;
+    /** Distance from a newly picked point. Defaults to 30 percent of its distance from the overview camera. */
+    focusDistance?: number;
+    /** Enable local persistence and cross-tab sync for this key. */
+    storageKey?: string;
+    /** Hide the editor and show only the viewer. */
+    readOnly?: boolean;
+    startEditing?: boolean;
+    onSave?: (points: AnnotationPoint[]) => void;
+    onModeChange?: (mode: 'edit' | 'read' | 'preview') => void;
+    homeUrl?: string;
+    sourceUrl?: string;
+}
+
+export declare interface AnnotationPoint extends AnnotationView {
+    /** Label position in target-local coordinates. */
+    anchor: [number, number, number];
+    color: 'amber' | 'mint' | 'sky' | 'rose' | 'lilac';
+    side: 'left' | 'right';
+    visible: boolean;
+}
+
+export declare interface AnnotationView {
+    /** Key in the targets map. */
+    target: string;
+    /** Camera position in world coordinates. */
+    position: [number, number, number];
+    /** Aim in target-local coordinates. Defaults to the origin. */
+    focus?: [number, number, number];
+    title: string;
+    caption: string;
 }
 
 /**
@@ -175,9 +235,21 @@ export declare class CameraHelper {
     private isPlaying;
     private playStartTime;
     private useSlerp;
+    private scrollPreviewMode;
+    private scrollAutoPlaying;
+    private scrollAutoPlayStart;
+    private scrollAutoPlayDuration;
+    private scrollSlider;
+    private sliderLabel;
+    private poiCountEl;
+    private btnScrollAutoPlay;
+    private scrollEase;
+    private scrollEaseName;
+    private easeCurveCanvas;
     constructor(rig: CameraRig, controls: FreeMovementControls, canvas: HTMLCanvasElement, canvasParent?: HTMLElement);
     private capture;
     update(time: number): void;
+    private getCurrentFov;
     private addPoi;
     private updatePoi;
     private movePoi;
@@ -185,6 +257,7 @@ export declare class CameraHelper {
     private goToPoi;
     private createClip;
     private scrubClip;
+    private exportStoryConfig;
     private playClip;
     private import;
     private export;
@@ -272,14 +345,17 @@ export declare class CameraRig extends EventDispatcher<CameraRigEventMap> {
     private eyes;
     private cameraIsInRig;
     private inTransit;
+    private flight;
     private upAxis;
     private actionAxes;
-    private hasAnimation;
+    private _hasAnimation;
     private animationClip;
     private mixer;
+    private fovTrack;
     private animationTranslationObjectName;
     private animationRotationObjectName;
     translateAlong: TranslateGuide;
+    get hasAnimation(): boolean;
     constructor(camera: Camera, scene: Scene);
     /**
      * Get the axis for a given action
@@ -357,6 +433,7 @@ export declare class CameraRig extends EventDispatcher<CameraRigEventMap> {
      * @param {string} rotationObjectName -  Name of rotation object
      */
     setAnimationClip(clip: AnimationClip, translationObjectName?: string, rotationObjectName?: string): void;
+    private interpolateFovAtTime;
     /**
      * Transition to a specific position and orientation in world space.
      * Transform on eyes will be reset to 0 as a result of this.
@@ -365,8 +442,9 @@ export declare class CameraRig extends EventDispatcher<CameraRigEventMap> {
      * @param duration
      * @param ease
      * @param useSlerp
+     * @param interrupt - Replace an active flyTo transition from its current pose.
      */
-    flyTo(position: Vector3, quaternion: Quaternion, duration?: number, ease?: string, useSlerp?: boolean): void;
+    flyTo(position: Vector3, quaternion: Quaternion, duration?: number, ease?: string, useSlerp?: boolean, interrupt?: boolean): void;
     /**
      * Transition to a specific keyframe on the animation clip
      * Transform on eyes will be reset to 0 as a result of this.
@@ -404,19 +482,29 @@ declare interface Coordinates extends DamperValues {
     y: number;
 }
 
+export declare function createScrollStory(config: StoryConfig, camera: Camera, scene: Scene, canvasElement: HTMLElement, scrollElement: HTMLElement, cameraData?: {
+    animationClip?: any;
+}): Promise<ScrollStoryResult>;
+
 /**
- * Damper uses simple linear damping for a given collection of values.
+ * Damper uses damping for a given collection of values.
  * On every call to update, the damper will approach a given set of target values.
+ *
+ * When `useDeltaTime` is enabled, the damper uses exponential decay with delta-time
+ * compensation for frame-rate independent behaviour:
+ * `value += delta * (1 - exp(-speed * dt))`
+ *
  * @example
  * ```js
  * const damper = new Damper({
  *  values: {x: 0, y: 0},
- *  dampingFactor: 0.4
+ *  dampingFactor: 8,
+ *  useDeltaTime: true,
  * })
  *
  * damper.setTarget({ x: 1, y: 100 })
  * damper.update() // would generally be called in an animation loop
- * const values = damper.getCurrentValues() // values.x = 0.4; values.y = 40
+ * const values = damper.getCurrentValues()
  * ```
  */
 export declare class Damper {
@@ -426,11 +514,15 @@ export declare class Damper {
     private targetValues;
     private deltaValues;
     private hasReached;
+    private useDeltaTime;
+    private lastTime;
     constructor(props: DamperProps);
     /**
-     * Update the damper, should generally be called on every frame
+     * Update the damper, should generally be called on every frame.
+     * When `useDeltaTime` is enabled, pass the current timestamp (from requestAnimationFrame or performance.now()).
+     * @param time - Current timestamp in milliseconds (required when useDeltaTime is true)
      */
-    update(): void;
+    update(time?: number): void;
     /**
      * Set the target values the damper needs to approach
      * @param target DamperValues the damper needs to approach
@@ -472,10 +564,12 @@ export declare class Damper {
 export declare interface DamperProps {
     /**  Values to be dampened */
     values: DamperValues;
-    /** Multiplier used on each update to approach the target value, should be between 0 and 1, where 1 is no damping */
+    /** Damping speed. When `useDeltaTime` is true, this is a rate constant in 1/seconds (higher = faster convergence). When `useDeltaTime` is false, this is a per-frame multiplier between 0 and 1. */
     dampingFactor: number;
     /** Amount of permitted error before a value is considered to have 'reached' its target. Defaults to 0.001 */
     epsilon?: number;
+    /** Enable frame-rate independent damping using delta time. Defaults to false for backwards compatibility. */
+    useDeltaTime?: boolean;
 }
 
 export declare interface DamperValues {
@@ -485,6 +579,30 @@ export declare interface DamperValues {
 
 export declare interface DiscreteEvent {
     type: 'trigger';
+}
+
+/** Easing function that maps a 0-1 input to a 0-1 output */
+export declare type EasingFunction = (t: number) => number;
+
+/** Built-in easing functions */
+export declare const Easings: {
+    readonly linear: (t: number) => number;
+    readonly easeInQuad: (t: number) => number;
+    readonly easeOutQuad: (t: number) => number;
+    readonly easeInOutQuad: (t: number) => number;
+    readonly easeInCubic: (t: number) => number;
+    readonly easeOutCubic: (t: number) => number;
+    readonly easeInOutCubic: (t: number) => number;
+};
+
+/** A segment of a piecewise easing curve */
+export declare interface EasingSegment {
+    /** Scroll percentage where this segment starts (0-1) */
+    start: number;
+    /** Scroll percentage where this segment ends (0-1) */
+    end: number;
+    /** Easing function for this segment */
+    ease: EasingFunction;
 }
 
 /**
@@ -676,6 +794,23 @@ export declare interface KeyMapping {
     /** The key is a semantic label, and the string[] is a corresponding collection of event.keys */
     [key: string]: string[];
 }
+
+/** The camera looks at the object's world origin on selection unless a quaternion is supplied. */
+export declare interface ModelStoryPoint extends Omit<StoryPointMarker, 'quaternion'> {
+    /** Mesh or group to frame and select from raycast hits. */
+    target: Object3D;
+    /** Button in an overlay covering the camera viewport. Call update() before rendering. */
+    annotation?: HTMLElement;
+    /** Position of the annotation in target-local coordinates. Defaults to the origin. */
+    anchor?: Vector3;
+    /** Camera aim in target-local coordinates, independent of the label position. */
+    focus?: Vector3;
+    /** Fixed orientation overriding automatic aiming. */
+    quaternion?: Quaternion;
+}
+
+/** Parse version 1 annotation JSON, checking coordinates and matching target keys. */
+export declare function parseAnnotations(json: string, targets: Record<string, Object3D>): AnnotationPoint[];
 
 export declare interface PathPointMarker {
     frame: number;
@@ -926,6 +1061,7 @@ export declare class ScrollAdaptor extends BaseAdaptor {
     private endOffset;
     private buffer;
     private resizeObserver;
+    private dimensionsNeedUpdate;
     constructor(props: ScrollAdaptorProps);
     connect(): void;
     disconnect(): void;
@@ -1018,6 +1154,8 @@ export declare class ScrollControls implements BaseControls {
     private cameraBufferedEndPx;
     private scrollActions;
     private buffer;
+    private ease;
+    private easeSegments;
     constructor(cameraRig: CameraRig, props: ScrollControlsProps);
     isEnabled(): boolean;
     enable(): void;
@@ -1047,6 +1185,163 @@ export declare interface ScrollControlsProps {
     cameraEnd?: string;
     /** Array of ScrollActions for custom scroll hooks  */
     scrollActions: ScrollAction[];
+    /** Optional easing function applied to the camera animation progress. Defaults to linear. */
+    ease?: EasingFunction;
+    /** Optional piecewise easing segments for fine-grained control over different scroll regions */
+    easeSegments?: EasingSegment[];
+}
+
+export declare class ScrollStoryControls extends EventDispatcher<ScrollStoryEventMap> implements BaseControls {
+    readonly cameraRig: CameraRig;
+    private scrollControls;
+    private sectionElements;
+    private sectionObserver;
+    private activeSections;
+    private useCSSAnimations;
+    constructor(cameraRig: CameraRig, props: ScrollStoryControlsProps);
+    enable(): void;
+    disable(): void;
+    update(time?: number): void;
+    getSectionElement(id: string): HTMLElement | undefined;
+    getActiveSections(): string[];
+    dispose(): void;
+    private setupIntersectionObserver;
+    private createSectionElements;
+    private buildScrollActions;
+}
+
+export declare interface ScrollStoryControlsProps {
+    scrollElement: HTMLElement;
+    sections: ScrollStorySection[];
+    dampingFactor?: number;
+    startOffset?: string;
+    endOffset?: string;
+    canvasFadeIn?: {
+        start: string;
+        end: string;
+    };
+    canvasFadeOut?: {
+        start: string;
+        end: string;
+    };
+    canvasElement?: HTMLElement;
+    /** Easing function for camera animation progress */
+    ease?: EasingFunction;
+    /** Piecewise easing segments for camera animation */
+    easeSegments?: EasingSegment[];
+    /** Use CSS scroll-driven animations for caption fade when supported. Defaults to true. */
+    useCSSAnimations?: boolean;
+}
+
+export declare type ScrollStoryEventMap = {
+    sectionactive: SectionActiveEvent;
+    sectioninactive: SectionInactiveEvent;
+};
+
+export declare interface ScrollStoryResult {
+    controls: ScrollStoryControls;
+    rig: CameraRig;
+}
+
+export declare interface ScrollStorySection {
+    id: string;
+    content: string;
+    position: string;
+    placement: 'left' | 'right' | 'centre';
+    width?: string;
+    className?: string;
+    /** Custom fade-in range as a percentage (e.g. 5 means 5% before position). Defaults to 5. */
+    fadeInRange?: number;
+    /** Custom fade-out proportion of the gap to the next section (0-1). Defaults to 0.4 for start, 0.6 for end. */
+    fadeOutStart?: number;
+    fadeOutEnd?: number;
+    /** Custom background colour for this section */
+    backgroundColor?: string;
+    /** Custom text colour for this section */
+    color?: string;
+    /** Custom padding */
+    padding?: string;
+    /** Custom border radius */
+    borderRadius?: string;
+    /** Horizontal offset (overrides default 10vw) */
+    offset?: string;
+}
+
+export declare interface SectionActiveEvent {
+    type: 'sectionactive';
+    sectionId: string;
+    index: number;
+}
+
+export declare interface SectionInactiveEvent {
+    type: 'sectioninactive';
+    sectionId: string;
+    index: number;
+}
+
+/** Export the same versioned JSON format as the editor's download action. */
+export declare function serializeAnnotations(points: readonly AnnotationPoint[]): string;
+
+export declare interface StoryConfig {
+    version: number;
+    scroll?: StoryConfigScroll;
+    camera?: {
+        src: string;
+    };
+    transitions?: StoryConfigTransitions;
+    sections: StoryConfigSection[];
+}
+
+export declare interface StoryConfigScroll {
+    height?: string;
+    dampingFactor?: number;
+    startOffset?: string;
+    endOffset?: string;
+    /** Easing function name (from built-in Easings) or 'linear'. Applied to camera animation progress. */
+    ease?: string;
+}
+
+export declare interface StoryConfigSection {
+    id: string;
+    content: string;
+    position: string;
+    placement: 'left' | 'right' | 'centre';
+    width?: string;
+    className?: string;
+    /** Custom fade-in range as percentage before position. Defaults to 5. */
+    fadeInRange?: number;
+    /** Custom fade-out start as proportion of gap to next section (0-1). Defaults to 0.4. */
+    fadeOutStart?: number;
+    /** Custom fade-out end as proportion of gap to next section (0-1). Defaults to 0.6. */
+    fadeOutEnd?: number;
+    /** Custom background colour */
+    backgroundColor?: string;
+    /** Custom text colour */
+    color?: string;
+    /** Custom padding */
+    padding?: string;
+    /** Custom border radius */
+    borderRadius?: string;
+    /** Horizontal offset (overrides default 10vw) */
+    offset?: string;
+}
+
+export declare interface StoryConfigTransitions {
+    canvasFadeIn?: {
+        start: string;
+        end: string;
+    };
+    canvasFadeOut?: {
+        start: string;
+        end: string;
+    };
+}
+
+/** Fired once per selection, with the destination index and its marker. */
+export declare interface StoryPointChangeEvent {
+    type: 'change';
+    index: number;
+    point: StoryPointMarker | ModelStoryPoint;
 }
 
 export declare interface StoryPointMarker {
@@ -1060,6 +1355,10 @@ export declare interface StoryPointMarker {
     ease?: string;
     /** Use spherical interpolation for rotation, defaults to true */
     useSlerp?: boolean;
+    /** Plain text displayed in the controls' captionElement. */
+    caption?: string;
+    /** A button that selects this point and receives aria-current="step" when selected. */
+    element?: HTMLElement;
 }
 
 /**
@@ -1067,48 +1366,50 @@ export declare interface StoryPointMarker {
  * @remarks
  * See {@link three-story-controls#StoryPointsControlsProps} for all properties that can be passed to the constructor.
  *
- * See {@link three-story-controls#StoryPointMarker} for POI properties.
+ * Use {@link StoryPointMarker} for a fixed view or {@link ModelStoryPoint} to look at a scene object.
  *
- * {@link https://nytimes.github.io/three-story-controls/examples/demos/story-points/ | DEMO }
+ * {@link https://kagawa0710.github.io/three-story-controls/examples/demos/story-points/ | DEMO }
  *
  * @example
  * ```js
  *
- * const pois = [
- *  { position: new Vector3(...), quaternion: new Quaternion(...) },
- *  { position: new Vector3(...), quaternion: new Quaternion(...) },
- * ]
- * const scene = new Scene()
- * const camera = new PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000)
- * const cameraRig = new CameraRig(camera, scene)
- * const controls = new StoryPointsControls(cameraRig, pois)
- *
+ * const controls = new StoryPointsControls(rig, [
+ *   { position: new Vector3(0, 2, 8), target: model, caption: 'Overview', element: overviewButton },
+ *   { position: new Vector3(1, 4, 3), target: lamp, caption: 'Lantern', element: lampButton },
+ * ], { captionElement: description })
  * controls.enable()
  * controls.goToPOI(0)
- *
- * // Assuming DOM elements with classes 'nextBtn' and 'prevBtn' have been created
- * document.querySelector('.nextBtn').on('click', () => controls.nextPOI() )
- * document.querySelector('.prevBtn').on('click', () => controls.prevPOI() )
  * ```
  */
-export declare class StoryPointsControls extends EventDispatcher<POIsControlsEventMap> implements BaseControls {
+export declare class StoryPointsControls extends EventDispatcher<POIsControlsEventMap & {
+    change: StoryPointChangeEvent;
+}> implements BaseControls {
     readonly cameraRig: CameraRig;
     private keyboardAdaptor;
     private pois;
+    private captionElement?;
+    private annotations;
+    private projected;
     private currentIndex;
     private upcomingIndex;
     private enabled;
     private cycle;
     private useKeyboard;
-    constructor(cameraRig: CameraRig, pois?: StoryPointMarker[], props?: StoryPointsControlsProps);
+    constructor(cameraRig: CameraRig, pois?: (StoryPointMarker | ModelStoryPoint)[], props?: StoryPointsControlsProps);
+    /** Last reached point. During a flight, use the change event for the selected destination. */
     getCurrentIndex(): number;
     nextPOI(): void;
     prevPOI(): void;
+    /** Select the nearest registered ancestor. A world-space hit selects the closest anchor on that object. */
+    goToObject(object: Object3D, hit?: Vector3): boolean;
     goToPOI(index: number): void;
     enable(): void;
     disable(): void;
+    /** Project annotations into a positioned overlay with the same bounds as the canvas. */
     update(): void;
     isEnabled(): boolean;
+    private setCurrent;
+    private onElementClick;
     private updatePois;
     private onCameraStart;
     private onCameraUpdate;
@@ -1120,10 +1421,12 @@ export declare class StoryPointsControls extends EventDispatcher<POIsControlsEve
  * Properties that can be passed to the {@link three-story-controls#StoryPointsControls} constructor
  */
 export declare interface StoryPointsControlsProps {
-    /** Whether to cycle to the first/last POI after reaching the end/start. When false, controls with emit 'ExitStoryPoints' events. Defaults to false. */
+    /** Wrap at either end instead of emitting ExitPOIs. Defaults to false. */
     cycle?: boolean;
     /** Use keyboard arrow keys as navigation, defaults to true */
     useKeyboard?: boolean;
+    /** Dedicated text container for the selected point. */
+    captionElement?: HTMLElement;
 }
 
 /**
@@ -1186,8 +1489,6 @@ export declare interface SwipeAdaptorProps {
  * Note: CSS property `touch-action: none` will probably be needed on listener element
  *
  * See {@link three-story-controls#ThreeDOFControlsProps} for all properties that can be passed to the constructor.
- *
- * {@link https://nytimes.github.io/three-story-controls/examples/demos/story-points/ | DEMO w/ story points }
  *
  * {@link https://nytimes.github.io/three-story-controls/examples/demos/scroll-controls/ | DEMO w/ scroll controls}
  *

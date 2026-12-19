@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="data:,">
   <title>Three Story Controls | Demos</title>
   <link rel="stylesheet" href="shared-styles.css">
 </head>
@@ -14,6 +15,39 @@
   </header>
 
   <main class="demo-grid">
+    <a href="story-points/index.html" class="demo-card">
+      <div class="thumbnail">
+        <img src="story-points/viewer.jpg" alt="">
+      </div>
+      <div class="content">
+        <h2>Story Points</h2>
+        <p>Explore a lighthouse in 3D. Select a chapter, a label or part of the model to move the camera and read its caption.</p>
+        <span class="tag">Story-driven</span>
+      </div>
+    </a>
+
+    <a href="story-points/?edit=1" class="demo-card">
+      <div class="thumbnail">
+        <img src="story-points/editor.jpg" alt="">
+      </div>
+      <div class="content">
+        <h2>Annotation Editor</h2>
+        <p>Place labels on the lighthouse, edit their captions and colors, then preview or export your story.</p>
+        <span class="tag">Authoring Tool</span>
+      </div>
+    </a>
+
+    <a href="camera-helper/index.html" class="demo-card">
+      <div class="thumbnail">
+        <img src="camera-helper/path.jpg" alt="">
+      </div>
+      <div class="content">
+        <h2>Camera Helper</h2>
+        <p>Visual tool for authoring camera animations and points of interest. Export to JSON for use in control schemes.</p>
+        <span class="tag">Authoring Tool</span>
+      </div>
+    </a>
+
     <a href="3d-tiles/index.html" class="demo-card">
       <div class="thumbnail">
         <svg viewBox="0 0 24 24" width="48" height="48" fill="currentColor">
@@ -21,7 +55,7 @@
         </svg>
       </div>
       <div class="content">
-        <h3>3D Tiles Streaming</h3>
+        <h2>3D Tiles Streaming</h2>
         <p>Navigate a streamed 3D Tiles scene powered by NASA-AMMOS 3DTilesRendererJS.</p>
         <span class="tag">Tiles</span>
       </div>
@@ -34,7 +68,7 @@
         </svg>
       </div>
       <div class="content">
-        <h3>FreeMovement Controls</h3>
+        <h2>FreeMovement Controls</h2>
         <p>First-person controls to move freely around the scene using keyboard, mouse, or touch.</p>
         <span class="tag">Interactive</span>
       </div>
@@ -47,22 +81,9 @@
         </svg>
       </div>
       <div class="content">
-        <h3>Scroll + 3DOF Controls</h3>
+        <h2>Scroll + 3DOF Controls</h2>
         <p>Scroll through the page to scrub through a camera animation with subtle mouse-driven rotation.</p>
         <span class="tag">Scroll-based</span>
-      </div>
-    </a>
-
-    <a href="story-points/index.html" class="demo-card">
-      <div class="thumbnail">
-        <svg viewBox="0 0 24 24" width="48" height="48" fill="currentColor">
-          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
-        </svg>
-      </div>
-      <div class="content">
-        <h3>StoryPoint + 3DOF Controls</h3>
-        <p>Transition between specific points in the scene with smooth camera movements.</p>
-        <span class="tag">Story-driven</span>
       </div>
     </a>
 
@@ -73,22 +94,9 @@
         </svg>
       </div>
       <div class="content">
-        <h3>PathPoint Controls</h3>
+        <h2>PathPoint Controls</h2>
         <p>Transition between specific frames of a pre-defined camera animation path.</p>
         <span class="tag">Path-based</span>
-      </div>
-    </a>
-
-    <a href="camera-helper/index.html" class="demo-card">
-      <div class="thumbnail">
-        <svg viewBox="0 0 24 24" width="48" height="48" fill="currentColor">
-          <path d="M20 4h-3.17L15 2H9L7.17 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 14H4V6h4.05l1.83-2h4.24l1.83 2H20v12zM12 7c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5z"/>
-        </svg>
-      </div>
-      <div class="content">
-        <h3>Camera Helper</h3>
-        <p>Visual tool for authoring camera animations and points of interest. Export to JSON for use in control schemes.</p>
-        <span class="tag">Authoring Tool</span>
       </div>
     </a>
   </main>

@@ -1,3 +1,10 @@
+## v2.1.0
+
+- Add a Japanese annotation editor and read-only viewer for Three.js meshes and groups, with preview, local persistence and JSON import and export.
+- Link captions, chapter controls and projected labels to the same model point and camera view.
+- Include TypeScript declarations, ES modules and CommonJS builds with the package.
+- Keep scroll stories and camera FOV animation available, preserving the original camera clip for export.
+
 ## v1.0
 
 

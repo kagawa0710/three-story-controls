@@ -7,3 +7,5 @@ examples/installation/webpack/dist/main.*
 .vscode
 **/.DS_Store
 *.org
+
+!/dist/

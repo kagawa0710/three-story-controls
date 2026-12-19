@@ -1,3 +1,5 @@
+import { resolve, dirname } from 'node:path'
+import { readFileSync } from 'node:fs'
 import typescript from '@rollup/plugin-typescript'
 import terser from '@rollup/plugin-terser'
 import postcss from 'rollup-plugin-postcss'
@@ -10,6 +12,18 @@ const sourcemap = true
 
 const commonPlugins = () => {
   const plugins = [
+    {
+      name: 'inline-editor-template',
+      resolveId(source, importer) {
+        if (source.endsWith('?raw') && importer) return resolve(dirname(importer), source)
+      },
+      load(id) {
+        if (!id.endsWith('?raw')) return null
+        const path = id.slice(0, -4)
+        this.addWatchFile(path)
+        return 'export default ' + JSON.stringify(readFileSync(path, 'utf8'))
+      },
+    },
     typescript(),
     postcss({
       extensions: ['.css'],
@@ -27,6 +41,7 @@ const umdConfig = {
   output: {
     file: `dist/three-story-controls${NODE_ENV == 'production' ? '.min' : ''}.js`,
     format: 'umd',
+    interop: 'auto',
     name,
     sourcemap,
     globals: {
@@ -48,6 +63,10 @@ const esmConfig = {
   },
   external: ['three', 'gsap'],
   plugins: [...commonPlugins()],
+}
+
+if (NODE_ENV !== 'production') {
+  esmConfig.output = [esmConfig.output, { ...esmConfig.output, file: 'dist/three-story-controls.mjs' }]
 }
 
 export default [umdConfig, esmConfig]

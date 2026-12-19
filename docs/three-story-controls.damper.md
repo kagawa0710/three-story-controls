@@ -4,7 +4,9 @@
 
 ## Damper class
 
-Damper uses simple linear damping for a given collection of values. On every call to update, the damper will approach a given set of target values.
+Damper uses damping for a given collection of values. On every call to update, the damper will approach a given set of target values.
+
+When `useDeltaTime` is enabled, the damper uses exponential decay with delta-time compensation for frame-rate independent behaviour: `value += delta * (1 - exp(-speed * dt))`
 
 **Signature:**
 
@@ -18,12 +20,13 @@ export declare class Damper
 ```js
 const damper = new Damper({
  values: {x: 0, y: 0},
- dampingFactor: 0.4
+ dampingFactor: 8,
+ useDeltaTime: true,
 })
 
 damper.setTarget({ x: 1, y: 100 })
 damper.update() // would generally be called in an animation loop
-const values = damper.getCurrentValues() // values.x = 0.4; values.y = 40
+const values = damper.getCurrentValues()
 ```
 
 ## Constructors
@@ -178,7 +181,7 @@ Set the target values the damper needs to approach
 </td></tr>
 <tr><td>
 
-[update()](./three-story-controls.damper.update.md)
+[update(time)](./three-story-controls.damper.update.md)
 
 
 </td><td>
@@ -186,7 +189,7 @@ Set the target values the damper needs to approach
 
 </td><td>
 
-Update the damper, should generally be called on every frame
+Update the damper, should generally be called on every frame. When `useDeltaTime` is enabled, pass the current timestamp (from requestAnimationFrame or performance.now()).
 
 
 </td></tr>

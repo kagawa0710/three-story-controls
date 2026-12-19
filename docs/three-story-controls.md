@@ -19,6 +19,17 @@ Description
 </th></tr></thead>
 <tbody><tr><td>
 
+[AnnotationEditor](./three-story-controls.annotationeditor.md)
+
+
+</td><td>
+
+Mounts a viewer and visual annotation editor in an isolated shadow root.
+
+
+</td></tr>
+<tr><td>
+
 [CameraHelper](./three-story-controls.camerahelper.md)
 
 
@@ -46,7 +57,9 @@ The CameraRig holds the camera, and can respond to [CameraAction](./three-story-
 
 </td><td>
 
-Damper uses simple linear damping for a given collection of values. On every call to update, the damper will approach a given set of target values.
+Damper uses damping for a given collection of values. On every call to update, the damper will approach a given set of target values.
+
+When `useDeltaTime` is enabled, the damper uses exponential decay with delta-time compensation for frame-rate independent behaviour: `value += delta * (1 - exp(-speed * dt))`
 
 
 </td></tr>
@@ -113,6 +126,15 @@ Emits normalized values for the amount a given DOM element has been scrolled thr
 </td><td>
 
 Control scheme to scrub through the CameraRig's `AnimationClip` based on the scroll of a DOM Element
+
+
+</td></tr>
+<tr><td>
+
+[ScrollStoryControls](./three-story-controls.scrollstorycontrols.md)
+
+
+</td><td>
 
 
 </td></tr>
@@ -234,6 +256,52 @@ Enum of [CameraRig](./three-story-controls.camerarig.md) parts
 </td></tr>
 </tbody></table>
 
+## Functions
+
+<table><thead><tr><th>
+
+Function
+
+
+</th><th>
+
+Description
+
+
+</th></tr></thead>
+<tbody><tr><td>
+
+[createScrollStory(config, camera, scene, canvasElement, scrollElement, cameraData)](./three-story-controls.createscrollstory.md)
+
+
+</td><td>
+
+
+</td></tr>
+<tr><td>
+
+[parseAnnotations(json, targets)](./three-story-controls.parseannotations.md)
+
+
+</td><td>
+
+Parse version 1 annotation JSON, checking coordinates and matching target keys.
+
+
+</td></tr>
+<tr><td>
+
+[serializeAnnotations(points)](./three-story-controls.serializeannotations.md)
+
+
+</td><td>
+
+Export the same versioned JSON format as the editor's download action.
+
+
+</td></tr>
+</tbody></table>
+
 ## Interfaces
 
 <table><thead><tr><th>
@@ -255,6 +323,33 @@ Description
 </td><td>
 
 Mapping of rotation action to axis
+
+
+</td></tr>
+<tr><td>
+
+[AnnotationEditorOptions](./three-story-controls.annotationeditoroptions.md)
+
+
+</td><td>
+
+
+</td></tr>
+<tr><td>
+
+[AnnotationPoint](./three-story-controls.annotationpoint.md)
+
+
+</td><td>
+
+
+</td></tr>
+<tr><td>
+
+[AnnotationView](./three-story-controls.annotationview.md)
+
+
+</td><td>
 
 
 </td></tr>
@@ -338,6 +433,17 @@ Event: Fired on every tick of CameraRig's transition
 </td></tr>
 <tr><td>
 
+[EasingSegment](./three-story-controls.easingsegment.md)
+
+
+</td><td>
+
+A segment of a piecewise easing curve
+
+
+</td></tr>
+<tr><td>
+
 [ExitPOIsEvent](./three-story-controls.exitpoisevent.md)
 
 
@@ -408,6 +514,17 @@ Properties that can be passed to the [KeyboardAdaptor](./three-story-controls.ke
 </td><td>
 
 Key-value pairs of semantic labels associated with an array of keys (corresponding to `KeybordEvent.keys` values)
+
+
+</td></tr>
+<tr><td>
+
+[ModelStoryPoint](./three-story-controls.modelstorypoint.md)
+
+
+</td><td>
+
+The camera looks at the object's world origin on selection unless a quaternion is supplied.
 
 
 </td></tr>
@@ -494,6 +611,98 @@ Properties that can be passed to the [ScrollAdaptor](./three-story-controls.scro
 </td><td>
 
 Properties that can be passed to the [ScrollControls](./three-story-controls.scrollcontrols.md) constructor
+
+
+</td></tr>
+<tr><td>
+
+[ScrollStoryControlsProps](./three-story-controls.scrollstorycontrolsprops.md)
+
+
+</td><td>
+
+
+</td></tr>
+<tr><td>
+
+[ScrollStoryResult](./three-story-controls.scrollstoryresult.md)
+
+
+</td><td>
+
+
+</td></tr>
+<tr><td>
+
+[ScrollStorySection](./three-story-controls.scrollstorysection.md)
+
+
+</td><td>
+
+
+</td></tr>
+<tr><td>
+
+[SectionActiveEvent](./three-story-controls.sectionactiveevent.md)
+
+
+</td><td>
+
+
+</td></tr>
+<tr><td>
+
+[SectionInactiveEvent](./three-story-controls.sectioninactiveevent.md)
+
+
+</td><td>
+
+
+</td></tr>
+<tr><td>
+
+[StoryConfig](./three-story-controls.storyconfig.md)
+
+
+</td><td>
+
+
+</td></tr>
+<tr><td>
+
+[StoryConfigScroll](./three-story-controls.storyconfigscroll.md)
+
+
+</td><td>
+
+
+</td></tr>
+<tr><td>
+
+[StoryConfigSection](./three-story-controls.storyconfigsection.md)
+
+
+</td><td>
+
+
+</td></tr>
+<tr><td>
+
+[StoryConfigTransitions](./three-story-controls.storyconfigtransitions.md)
+
+
+</td><td>
+
+
+</td></tr>
+<tr><td>
+
+[StoryPointChangeEvent](./three-story-controls.storypointchangeevent.md)
+
+
+</td><td>
+
+Fired once per selection, with the destination index and its marker.
 
 
 </td></tr>
@@ -607,6 +816,32 @@ Properties that can be passed to the [WheelAdaptor](./three-story-controls.wheel
 </td></tr>
 </tbody></table>
 
+## Variables
+
+<table><thead><tr><th>
+
+Variable
+
+
+</th><th>
+
+Description
+
+
+</th></tr></thead>
+<tbody><tr><td>
+
+[Easings](./three-story-controls.easings.md)
+
+
+</td><td>
+
+Built-in easing functions
+
+
+</td></tr>
+</tbody></table>
+
 ## Type Aliases
 
 <table><thead><tr><th>
@@ -622,12 +857,32 @@ Description
 </th></tr></thead>
 <tbody><tr><td>
 
+[EasingFunction](./three-story-controls.easingfunction.md)
+
+
+</td><td>
+
+Easing function that maps a 0-1 input to a 0-1 output
+
+
+</td></tr>
+<tr><td>
+
 [KeyboardAdaptorType](./three-story-controls.keyboardadaptortype.md)
 
 
 </td><td>
 
 A discrete adaptor works as a trigger - only firing events on keyup, whereas a continuous adaptor continuously fires events on keydown
+
+
+</td></tr>
+<tr><td>
+
+[ScrollStoryEventMap](./three-story-controls.scrollstoryeventmap.md)
+
+
+</td><td>
 
 
 </td></tr>

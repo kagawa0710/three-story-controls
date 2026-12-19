@@ -53,6 +53,7 @@ export declare class ScrollAdaptor extends BaseAdaptor {
     private endOffset;
     private buffer;
     private resizeObserver;
+    private dimensionsNeedUpdate;
     constructor(props: ScrollAdaptorProps);
     connect(): void;
     disconnect(): void;

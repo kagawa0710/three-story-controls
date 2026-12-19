@@ -122,14 +122,17 @@ export declare class CameraRig extends EventDispatcher<CameraRigEventMap> {
     private eyes;
     private cameraIsInRig;
     private inTransit;
+    private flight;
     private upAxis;
     private actionAxes;
-    private hasAnimation;
+    private _hasAnimation;
     private animationClip;
     private mixer;
+    private fovTrack;
     private animationTranslationObjectName;
     private animationRotationObjectName;
     translateAlong: TranslateGuide;
+    get hasAnimation(): boolean;
     constructor(camera: Camera, scene: Scene);
     /**
      * Get the axis for a given action
@@ -207,6 +210,7 @@ export declare class CameraRig extends EventDispatcher<CameraRigEventMap> {
      * @param {string} rotationObjectName -  Name of rotation object
      */
     setAnimationClip(clip: AnimationClip, translationObjectName?: string, rotationObjectName?: string): void;
+    private interpolateFovAtTime;
     /**
      * Transition to a specific position and orientation in world space.
      * Transform on eyes will be reset to 0 as a result of this.
@@ -215,8 +219,9 @@ export declare class CameraRig extends EventDispatcher<CameraRigEventMap> {
      * @param duration
      * @param ease
      * @param useSlerp
+     * @param interrupt - Replace an active flyTo transition from its current pose.
      */
-    flyTo(position: Vector3, quaternion: Quaternion, duration?: number, ease?: string, useSlerp?: boolean): void;
+    flyTo(position: Vector3, quaternion: Quaternion, duration?: number, ease?: string, useSlerp?: boolean, interrupt?: boolean): void;
     /**
      * Transition to a specific keyframe on the animation clip
      * Transform on eyes will be reset to 0 as a result of this.

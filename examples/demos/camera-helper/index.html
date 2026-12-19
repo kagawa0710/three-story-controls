@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="data:,">
   <title>Camera Helper | Three Story Controls</title>
   <link rel="stylesheet" href="../shared-styles.css">
   <script type="importmap">
@@ -15,20 +16,16 @@
   }
   </script>
   <style>
-    .info-panel {
-      max-width: 380px;
-    }
-    .info-panel .section {
-      margin-top: 16px;
-      padding-top: 16px;
-      border-top: 1px solid var(--glass-border);
-    }
-    .info-panel .section-title {
-      font-size: 12px;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      color: rgba(255, 255, 255, 0.5);
-      margin-bottom: 8px;
+    .info-panel { background: #142135f5; border-radius: 10px; padding: 20px; width: min(300px, 40vw) }
+    .info-panel h2 { background: none; color: #ffcd82; -webkit-text-fill-color: currentColor }
+    .info-panel a { color: #ffcd82; text-underline-offset: 4px }
+    .info-panel p { color: #d5e1f0; font: 14px/1.65 var(--font-sans) }
+    .info-panel .controls { margin-bottom: 14px }
+    .back-link { top: 20px; bottom: auto; left: min(378px, calc(100vw - 64px)); border-radius: 8px; background: #142135 }
+    @media (max-width: 860px) {
+      .info-panel { width: auto; max-width: 270px; left: auto; top: 76px; bottom: auto; right: 12px }
+      .info-panel p, .controls, .info-panel h2 { display: none }
+      .back-link { left: auto; right: 12px }
     }
   </style>
 </head>
@@ -39,27 +36,13 @@
 
   <div class="info-panel">
     <h2>Camera Helper</h2>
-    <p>Visual tool for authoring camera animations and points of interest.</p>
-
-    <div class="section">
-      <div class="section-title">How to use</div>
-      <p>Use the <kbd>+</kbd> button to record camera positions. Move around, add points, then hit play or use the slider to preview.</p>
-    </div>
-
-    <div class="section">
-      <div class="section-title">Export</div>
-      <p>Export draft JSON to continue later, or production copy when finished. Works with Story Point, Scroll, and Path Point controls.</p>
-    </div>
-
+    <p>Frame a view, then use the + button to add it to the camera path.</p>
     <div class="controls">
-      <p><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or <kbd>Arrows</kbd> - Move</p>
-      <p><kbd>U</kbd> / <kbd>N</kbd> - Raise / Lower</p>
-      <p><kbd>Mouse drag</kbd> - Rotate</p>
+      <p><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Move</p>
+      <p><kbd>U</kbd> / <kbd>N</kbd> Raise or lower</p>
+      <p>Drag to look around.</p>
     </div>
-
-    <div class="section">
-      <p style="font-size: 12px; color: rgba(255,255,255,0.5);">Note: Desktop only</p>
-    </div>
+    <a href="../story-points/?edit=1">Edit lighthouse annotations</a>
   </div>
 
   <a class="source-btn" target="_blank" href="https://github.com/kagawa0710/three-story-controls/tree/dev/examples/demos/camera-helper" title="View source code">

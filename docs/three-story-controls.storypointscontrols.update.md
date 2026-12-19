@@ -4,6 +4,8 @@
 
 ## StoryPointsControls.update() method
 
+Project annotations into a positioned overlay with the same bounds as the canvas.
+
 **Signature:**
 
 ```typescript

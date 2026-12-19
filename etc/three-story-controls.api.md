@@ -8,9 +8,11 @@ import { AnimationClip } from 'three';
 import { Camera } from 'three';
 import { EulerOrder } from 'three';
 import { EventDispatcher } from 'three';
+import { Object3D } from 'three';
 import { Quaternion } from 'three';
 import { Scene } from 'three';
 import { Vector3 } from 'three';
+import type { WebGLRenderer } from 'three';
 
 // @public
 export interface ActionAxes {
@@ -20,6 +22,61 @@ export interface ActionAxes {
     [CameraAction.Roll]: Axis;
     // (undocumented)
     [CameraAction.Tilt]: Axis;
+}
+
+// @public
+export class AnnotationEditor {
+    constructor(options: AnnotationEditorOptions);
+    dispose(): void;
+    getPoints(): AnnotationPoint[];
+    update(): void;
+}
+
+// @public (undocumented)
+export interface AnnotationEditorOptions {
+    container: HTMLElement;
+    focusDistance?: number;
+    // (undocumented)
+    homeUrl?: string;
+    // (undocumented)
+    onModeChange?: (mode: 'edit' | 'read' | 'preview') => void;
+    // (undocumented)
+    onSave?: (points: AnnotationPoint[]) => void;
+    // (undocumented)
+    overview: AnnotationView;
+    points?: readonly AnnotationPoint[];
+    readOnly?: boolean;
+    renderer: WebGLRenderer;
+    rig: CameraRig;
+    // (undocumented)
+    sourceUrl?: string;
+    // (undocumented)
+    startEditing?: boolean;
+    storageKey?: string;
+    targets: Record<string, Object3D>;
+    title?: string;
+}
+
+// @public (undocumented)
+export interface AnnotationPoint extends AnnotationView {
+    anchor: [number, number, number];
+    // (undocumented)
+    color: 'amber' | 'mint' | 'sky' | 'rose' | 'lilac';
+    // (undocumented)
+    side: 'left' | 'right';
+    // (undocumented)
+    visible: boolean;
+}
+
+// @public (undocumented)
+export interface AnnotationView {
+    // (undocumented)
+    caption: string;
+    focus?: [number, number, number];
+    position: [number, number, number];
+    target: string;
+    // (undocumented)
+    title: string;
 }
 
 // @public
@@ -122,7 +179,7 @@ export class CameraRig extends EventDispatcher<CameraRigEventMap> {
     // Warning: (tsdoc-param-tag-missing-hyphen) The @param block should be followed by a parameter name and then a hyphen
     // Warning: (tsdoc-param-tag-missing-hyphen) The @param block should be followed by a parameter name and then a hyphen
     // Warning: (tsdoc-param-tag-missing-hyphen) The @param block should be followed by a parameter name and then a hyphen
-    flyTo(position: Vector3, quaternion: Quaternion, duration?: number, ease?: string, useSlerp?: boolean): void;
+    flyTo(position: Vector3, quaternion: Quaternion, duration?: number, ease?: string, useSlerp?: boolean, interrupt?: boolean): void;
     flyToKeyframe(frame: number, duration?: number, ease?: string): void;
     // Warning: (tsdoc-param-tag-missing-hyphen) The @param block should be followed by a parameter name and then a hyphen
     getAxisFor(action: CameraAction): string;
@@ -133,6 +190,8 @@ export class CameraRig extends EventDispatcher<CameraRigEventMap> {
         position: Vector3;
         quaternion: Quaternion;
     };
+    // (undocumented)
+    get hasAnimation(): boolean;
     isInRig(): boolean;
     isMoving(): boolean;
     packTransform(): void;
@@ -165,6 +224,11 @@ export interface ContinuousEvent {
     type: 'update';
 }
 
+// @public (undocumented)
+export function createScrollStory(config: StoryConfig, camera: Camera, scene: Scene, canvasElement: HTMLElement, scrollElement: HTMLElement, cameraData?: {
+    animationClip?: any;
+}): Promise<ScrollStoryResult>;
+
 // @public
 export class Damper {
     constructor(props: DamperProps);
@@ -180,13 +244,14 @@ export class Damper {
     resetData(values: DamperValues): void;
     // Warning: (tsdoc-param-tag-missing-hyphen) The @param block should be followed by a parameter name and then a hyphen
     setTarget(target: DamperValues): void;
-    update(): void;
+    update(time?: number): void;
 }
 
 // @public (undocumented)
 export interface DamperProps {
     dampingFactor: number;
     epsilon?: number;
+    useDeltaTime?: boolean;
     values: DamperValues;
 }
 
@@ -199,6 +264,27 @@ export interface DamperValues {
 export interface DiscreteEvent {
     // (undocumented)
     type: 'trigger';
+}
+
+// @public
+export type EasingFunction = (t: number) => number;
+
+// @public
+export const Easings: {
+    readonly linear: (t: number) => number;
+    readonly easeInQuad: (t: number) => number;
+    readonly easeOutQuad: (t: number) => number;
+    readonly easeInOutQuad: (t: number) => number;
+    readonly easeInCubic: (t: number) => number;
+    readonly easeOutCubic: (t: number) => number;
+    readonly easeInOutCubic: (t: number) => number;
+};
+
+// @public
+export interface EasingSegment {
+    ease: EasingFunction;
+    end: number;
+    start: number;
 }
 
 // @public
@@ -287,6 +373,18 @@ export type KeyboardAdaptorType = 'discrete' | 'continuous';
 export interface KeyMapping {
     [key: string]: string[];
 }
+
+// @public
+export interface ModelStoryPoint extends Omit<StoryPointMarker, 'quaternion'> {
+    anchor?: Vector3;
+    annotation?: HTMLElement;
+    focus?: Vector3;
+    quaternion?: Quaternion;
+    target: Object3D;
+}
+
+// @public
+export function parseAnnotations(json: string, targets: Record<string, Object3D>): AnnotationPoint[];
 
 // @public (undocumented)
 export interface PathPointMarker {
@@ -430,6 +528,8 @@ export interface ScrollControlsProps {
     cameraEnd?: string;
     cameraStart?: string;
     dampingFactor?: number;
+    ease?: EasingFunction;
+    easeSegments?: EasingSegment[];
     endOffset?: string;
     scrollActions: ScrollAction[];
     scrollElement: HTMLElement;
@@ -437,25 +537,216 @@ export interface ScrollControlsProps {
 }
 
 // @public (undocumented)
+export class ScrollStoryControls extends EventDispatcher<ScrollStoryEventMap> implements BaseControls {
+    constructor(cameraRig: CameraRig, props: ScrollStoryControlsProps);
+    // (undocumented)
+    readonly cameraRig: CameraRig;
+    // (undocumented)
+    disable(): void;
+    // (undocumented)
+    dispose(): void;
+    // (undocumented)
+    enable(): void;
+    // (undocumented)
+    getActiveSections(): string[];
+    // (undocumented)
+    getSectionElement(id: string): HTMLElement | undefined;
+    // (undocumented)
+    update(time?: number): void;
+}
+
+// @public (undocumented)
+export interface ScrollStoryControlsProps {
+    // (undocumented)
+    canvasElement?: HTMLElement;
+    // (undocumented)
+    canvasFadeIn?: {
+        start: string;
+        end: string;
+    };
+    // (undocumented)
+    canvasFadeOut?: {
+        start: string;
+        end: string;
+    };
+    // (undocumented)
+    dampingFactor?: number;
+    ease?: EasingFunction;
+    easeSegments?: EasingSegment[];
+    // (undocumented)
+    endOffset?: string;
+    // (undocumented)
+    scrollElement: HTMLElement;
+    // (undocumented)
+    sections: ScrollStorySection[];
+    // (undocumented)
+    startOffset?: string;
+    useCSSAnimations?: boolean;
+}
+
+// @public (undocumented)
+export type ScrollStoryEventMap = {
+    sectionactive: SectionActiveEvent;
+    sectioninactive: SectionInactiveEvent;
+};
+
+// @public (undocumented)
+export interface ScrollStoryResult {
+    // (undocumented)
+    controls: ScrollStoryControls;
+    // (undocumented)
+    rig: CameraRig;
+}
+
+// @public (undocumented)
+export interface ScrollStorySection {
+    backgroundColor?: string;
+    borderRadius?: string;
+    // (undocumented)
+    className?: string;
+    color?: string;
+    // (undocumented)
+    content: string;
+    fadeInRange?: number;
+    // (undocumented)
+    fadeOutEnd?: number;
+    fadeOutStart?: number;
+    // (undocumented)
+    id: string;
+    offset?: string;
+    padding?: string;
+    // (undocumented)
+    placement: 'left' | 'right' | 'centre';
+    // (undocumented)
+    position: string;
+    // (undocumented)
+    width?: string;
+}
+
+// @public (undocumented)
+export interface SectionActiveEvent {
+    // (undocumented)
+    index: number;
+    // (undocumented)
+    sectionId: string;
+    // (undocumented)
+    type: 'sectionactive';
+}
+
+// @public (undocumented)
+export interface SectionInactiveEvent {
+    // (undocumented)
+    index: number;
+    // (undocumented)
+    sectionId: string;
+    // (undocumented)
+    type: 'sectioninactive';
+}
+
+// @public
+export function serializeAnnotations(points: readonly AnnotationPoint[]): string;
+
+// @public (undocumented)
+export interface StoryConfig {
+    // (undocumented)
+    camera?: {
+        src: string;
+    };
+    // (undocumented)
+    scroll?: StoryConfigScroll;
+    // (undocumented)
+    sections: StoryConfigSection[];
+    // (undocumented)
+    transitions?: StoryConfigTransitions;
+    // (undocumented)
+    version: number;
+}
+
+// @public (undocumented)
+export interface StoryConfigScroll {
+    // (undocumented)
+    dampingFactor?: number;
+    ease?: string;
+    // (undocumented)
+    endOffset?: string;
+    // (undocumented)
+    height?: string;
+    // (undocumented)
+    startOffset?: string;
+}
+
+// @public (undocumented)
+export interface StoryConfigSection {
+    backgroundColor?: string;
+    borderRadius?: string;
+    // (undocumented)
+    className?: string;
+    color?: string;
+    // (undocumented)
+    content: string;
+    fadeInRange?: number;
+    fadeOutEnd?: number;
+    fadeOutStart?: number;
+    // (undocumented)
+    id: string;
+    offset?: string;
+    padding?: string;
+    // (undocumented)
+    placement: 'left' | 'right' | 'centre';
+    // (undocumented)
+    position: string;
+    // (undocumented)
+    width?: string;
+}
+
+// @public (undocumented)
+export interface StoryConfigTransitions {
+    // (undocumented)
+    canvasFadeIn?: {
+        start: string;
+        end: string;
+    };
+    // (undocumented)
+    canvasFadeOut?: {
+        start: string;
+        end: string;
+    };
+}
+
+// @public
+export interface StoryPointChangeEvent {
+    // (undocumented)
+    index: number;
+    // (undocumented)
+    point: StoryPointMarker | ModelStoryPoint;
+    // (undocumented)
+    type: 'change';
+}
+
+// @public (undocumented)
 export interface StoryPointMarker {
+    caption?: string;
     duration?: number;
     ease?: string;
+    element?: HTMLElement;
     position: Vector3;
     quaternion: Quaternion;
     useSlerp?: boolean;
 }
 
 // @public
-export class StoryPointsControls extends EventDispatcher<POIsControlsEventMap> implements BaseControls {
-    constructor(cameraRig: CameraRig, pois?: StoryPointMarker[], props?: StoryPointsControlsProps);
+export class StoryPointsControls extends EventDispatcher<POIsControlsEventMap & {
+    change: StoryPointChangeEvent;
+}> implements BaseControls {
+    constructor(cameraRig: CameraRig, pois?: (StoryPointMarker | ModelStoryPoint)[], props?: StoryPointsControlsProps);
     // (undocumented)
     readonly cameraRig: CameraRig;
     // (undocumented)
     disable(): void;
     // (undocumented)
     enable(): void;
-    // (undocumented)
     getCurrentIndex(): number;
+    goToObject(object: Object3D, hit?: Vector3): boolean;
     // (undocumented)
     goToPOI(index: number): void;
     // (undocumented)
@@ -464,12 +755,12 @@ export class StoryPointsControls extends EventDispatcher<POIsControlsEventMap> i
     nextPOI(): void;
     // (undocumented)
     prevPOI(): void;
-    // (undocumented)
     update(): void;
 }
 
 // @public
 export interface StoryPointsControlsProps {
+    captionElement?: HTMLElement;
     cycle?: boolean;
     useKeyboard?: boolean;
 }

@@ -9,7 +9,7 @@ Transition to a specific position and orientation in world space. Transform on e
 **Signature:**
 
 ```typescript
-flyTo(position: Vector3, quaternion: Quaternion, duration?: number, ease?: string, useSlerp?: boolean): void;
+flyTo(position: Vector3, quaternion: Quaternion, duration?: number, ease?: string, useSlerp?: boolean, interrupt?: boolean): void;
 ```
 
 ## Parameters
@@ -103,6 +103,22 @@ boolean
 </td><td>
 
 _(Optional)_
+
+
+</td></tr>
+<tr><td>
+
+interrupt
+
+
+</td><td>
+
+boolean
+
+
+</td><td>
+
+_(Optional)_ Replace an active flyTo transition from its current pose.
 
 
 </td></tr>

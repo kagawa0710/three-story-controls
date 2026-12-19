@@ -37,6 +37,25 @@ Description
 </th></tr></thead>
 <tbody><tr><td>
 
+[captionElement?](./three-story-controls.storypointscontrolsprops.captionelement.md)
+
+
+</td><td>
+
+
+</td><td>
+
+HTMLElement
+
+
+</td><td>
+
+_(Optional)_ Dedicated text container for the selected point.
+
+
+</td></tr>
+<tr><td>
+
 [cycle?](./three-story-controls.storypointscontrolsprops.cycle.md)
 
 
@@ -50,7 +69,7 @@ boolean
 
 </td><td>
 
-_(Optional)_ Whether to cycle to the first/last POI after reaching the end/start. When false, controls with emit 'ExitStoryPoints' events. Defaults to false.
+_(Optional)_ Wrap at either end instead of emitting ExitPOIs. Defaults to false.
 
 
 </td></tr>

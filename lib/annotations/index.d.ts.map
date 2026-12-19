@@ -1,0 +1,1 @@
+{"version":3,"file":"index.d.ts","sourceRoot":"","sources":["../../src/annotations/index.ts"],"names":[],"mappings":"AAGA,OAAO,EAAqB,eAAe,EAAkB,uBAAuB,EAAE,MAAM,YAAY,CAAA;AAwCxG,+EAA+E;AAC/E,qBAAa,gBAAgB;IAC3B,OAAO,CAAC,QAAQ,CAAiC;gBAErC,OAAO,EAAE,uBAAuB;IAI5C,uEAAuE;IACvE,SAAS,IAAI,eAAe,EAAE;IAI9B,4EAA4E;IAC5E,MAAM,IAAI,IAAI;IAId,yFAAyF;IACzF,OAAO,IAAI,IAAI;CAIhB"}

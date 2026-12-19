@@ -9,7 +9,7 @@ Constructs a new instance of the `StoryPointsControls` class
 **Signature:**
 
 ```typescript
-constructor(cameraRig: CameraRig, pois?: StoryPointMarker[], props?: StoryPointsControlsProps);
+constructor(cameraRig: CameraRig, pois?: (StoryPointMarker | ModelStoryPoint)[], props?: StoryPointsControlsProps);
 ```
 
 ## Parameters
@@ -51,7 +51,7 @@ pois
 
 </td><td>
 
-[StoryPointMarker](./three-story-controls.storypointmarker.md)<!-- -->\[\]
+([StoryPointMarker](./three-story-controls.storypointmarker.md) \| [ModelStoryPoint](./three-story-controls.modelstorypoint.md)<!-- -->)\[\]
 
 
 </td><td>
